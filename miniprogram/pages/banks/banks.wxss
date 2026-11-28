@@ -1,0 +1,22 @@
+.head {
+  margin: 8rpx 0 28rpx;
+}
+
+.count {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #3b6ef6;
+  padding-left: 20rpx;
+}
+
+.count-unit {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: #8a94a6;
+  margin-left: 4rpx;
+}
+
+.tags {
+  margin-top: 20rpx;
+  flex-wrap: wrap;
+}

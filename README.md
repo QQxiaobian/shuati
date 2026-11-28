@@ -48,6 +48,48 @@ node server.js
 
 默认可访问 `http://localhost:3000`，数据库写入 `./data/shutibao.db`。可通过环境变量覆盖 `PORT`、`DB_PATH`、`ADMIN_USERNAME`、`ADMIN_PASSWORD`。
 
+## 微信小程序（miniprogram/）
+
+仓库内的 `miniprogram/` 是原生微信小程序客户端，后端复用本项目的 Node.js 服务（`/api/auth`、`/api/sync`、`/api/exam/create`、`/api/exam/submit`），数据仍保存在 NAS 的 SQLite 中，无需另建后端。登录账号与网页端互通。
+
+### 功能
+
+- 登录 / 注册，自动获取题库与答题数据；
+- 题库列表与详情：按题型、章节、难度筛选，支持顺序 / 随机 / 背题模式；
+- 刷题与背题：答错自动收录错题，练习进度保存后可续练；
+- 错题本：按题库、题型筛选，标记掌握，一键开始错题练习；
+- 模拟考试：按题库组卷、倒计时、作答实时保存（换设备可续考）、服务端判分、成绩报告；
+- 服务器地址可在登录页与「我的 → 服务器设置」中修改。
+
+### 开发调试
+
+1. 用微信开发者工具「导入项目」，目录选择 `miniprogram/`。
+2. 把 `project.config.json` 里的 `appid` 换成自己的小程序 AppID（也可先用测试号）。
+3. 在开发者工具「详情 → 本地设置」勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」，即可直接连接 `https://huihui.work.gd:8200`。
+4. 登录页填写服务器地址与账号密码即可使用，默认地址为 `https://huihui.work.gd:8200`。
+
+### 正式发布：域名与端口要求
+
+微信小程序正式环境要求 request 域名是**已备案的 HTTPS 域名**，且**不支持自定义端口**（只能是 443）。NAS 的 8200 端口需要做反向代理：
+
+- 在 NAS 上用 Nginx / Caddy / 群晖反向代理等，把 `https://huihui.work.gd` 代理到 `http://127.0.0.1:8200`，并配置有效 HTTPS 证书；
+- 在小程序后台「开发管理 → 开发设置 → 服务器域名」把 `https://huihui.work.gd` 加入 request 合法域名；
+- 小程序「服务器设置」中改为 `https://huihui.work.gd`（不带端口）。
+
+> 直接使用 `https://huihui.work.gd:8200` 仅适用于开发者工具调试，正式版会被微信拒绝。
+
+## GitHub Release 自动打包
+
+推送 `v*` 标签会触发 `.github/workflows/release.yml`，自动创建 Release 并附带两个压缩包：
+
+- `shutibao-nas-<版本>.zip`：NAS 部署文件（server.js、前端页面、Dockerfile、docker-compose.yml 等）；
+- `shutibao-miniprogram-<版本>.zip`：微信小程序源码（miniprogram/）。
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
 ## 功能一览
 
 | 模块 | 说明 |

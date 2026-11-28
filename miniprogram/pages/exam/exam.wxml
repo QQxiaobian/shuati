@@ -1,0 +1,49 @@
+<view class="page" wx:if="{{ready && q}}">
+  <view class="row between exam-top">
+    <view>
+      <view class="timer {{urgent ? 'urgent' : ''}}">{{remainingText}}</view>
+      <view class="muted">第 {{idx + 1}} / {{total}} 题 · 已答 {{answeredCount}} 题</view>
+    </view>
+    <view class="row" style="gap:14rpx">
+      <button class="btn sm ghost" bindtap="exit">退出</button>
+      <button class="btn sm primary" bindtap="confirmSubmit">交卷</button>
+    </view>
+  </view>
+
+  <view class="progress-line"><view class="in" style="width:{{percent}}%"></view></view>
+
+  <view class="card qcard">
+    <view class="row tags">
+      <text class="tag blue">{{q.typeName}}</text>
+      <text class="tag gray">{{q.chapter}}</text>
+      <text wx:if="{{q.score}}" class="tag amber">{{q.score}} 分</text>
+    </view>
+    <view class="stem">{{q.stem}}</view>
+
+    <block wx:if="{{q.isChoice || q.isJudge}}">
+      <view wx:for="{{q.options}}" wx:key="k" class="opt {{item.cls}}" data-idx="{{index}}" bindtap="tapOption">
+        <text class="optk">{{item.disp}}</text>
+        <text class="optt">{{item.t}}</text>
+      </view>
+    </block>
+
+    <textarea wx:if="{{q.isText}}" class="textarea" value="{{inputText}}" maxlength="-1" bindinput="onInput" placeholder="{{q.isEssay ? '请输入你的作答' : '请输入答案'}}" />
+
+    <view class="muted" style="margin-top:18rpx">{{q.isMulti ? '多选题：可选择多个选项' : '作答会实时保存到服务器'}}</view>
+  </view>
+
+  <view class="btn-row" style="margin-top:24rpx">
+    <button class="btn" bindtap="prev" disabled="{{idx === 0}}">上一题</button>
+    <view class="flex1"></view>
+    <button class="btn primary" bindtap="next" disabled="{{idx >= total - 1}}">下一题</button>
+  </view>
+
+  <view wx:if="{{total > 1}}" class="card" style="margin-top:24rpx">
+    <view class="muted" style="margin-bottom:14rpx">答题卡（点击题号跳转）</view>
+    <view class="sheet">
+      <view wx:for="{{sheet}}" wx:key="i" class="sheet-item {{item.cls}}" data-i="{{item.i}}" bindtap="jump">{{item.i + 1}}</view>
+    </view>
+  </view>
+</view>
+
+<view wx:else class="empty">正在加载试卷…</view>

@@ -1,0 +1,12 @@
+.topbar {
+  margin-bottom: 10rpx;
+}
+
+.tags {
+  flex-wrap: wrap;
+}
+
+.fb-title {
+  font-weight: 600;
+  color: #374151;
+}

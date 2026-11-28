@@ -1,0 +1,35 @@
+<view class="login-page">
+  <view class="brand">
+    <view class="logo">刷</view>
+    <view class="title">刷题宝</view>
+    <view class="slogan">题库 · 练习 · 错题 · 模拟考试</view>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <text class="label">服务器地址</text>
+      <input class="input" value="{{server}}" bindinput="onServer" placeholder="https://huihui.work.gd:8200" />
+      <view class="muted addr-tip">你的 NAS 服务地址，登录后也可在「我的」中修改</view>
+    </view>
+    <view class="field">
+      <text class="label">用户名</text>
+      <input class="input" value="{{username}}" bindinput="onUsername" placeholder="请输入用户名" />
+    </view>
+    <view wx:if="{{mode === 'register'}}" class="field">
+      <text class="label">昵称</text>
+      <input class="input" value="{{nickname}}" bindinput="onNickname" placeholder="选填，默认与用户名相同" />
+    </view>
+    <view class="field">
+      <text class="label">密码</text>
+      <input class="input" value="{{password}}" password bindinput="onPassword" placeholder="请输入密码" />
+    </view>
+    <button class="btn primary block lg" loading="{{loading}}" disabled="{{loading}}" bindtap="submit">
+      {{mode === 'login' ? '登 录' : '注册并登录'}}
+    </button>
+    <view class="switch-line" bindtap="toggleMode">
+      {{mode === 'login' ? '没有账号？注册一个' : '已有账号？返回登录'}}
+    </view>
+  </view>
+
+  <view class="tip">题库与答题数据都保存在你的 NAS 服务器中，本小程序不存储题库内容。</view>
+</view>

@@ -1,0 +1,24 @@
+.head {
+  margin: 8rpx 0 24rpx;
+}
+
+.picker {
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 18rpx;
+  background: #f5f7fb;
+  border: 1rpx solid #e3e8f0;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tags {
+  flex-wrap: wrap;
+}
+
+.foot {
+  margin-bottom: 4rpx;
+}

@@ -1,0 +1,35 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/banks/banks",
+    "pages/bank/bank",
+    "pages/practice/practice",
+    "pages/wrong/wrong",
+    "pages/exams/exams",
+    "pages/exam-create/exam-create",
+    "pages/exam/exam",
+    "pages/result/result",
+    "pages/profile/profile"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#3b6ef6",
+    "navigationBarTitleText": "刷题宝",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f4f6fb",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#6b7280",
+    "selectedColor": "#3b6ef6",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/banks/banks", "text": "题库" },
+      { "pagePath": "pages/wrong/wrong", "text": "错题" },
+      { "pagePath": "pages/exams/exams", "text": "考试" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="row between head">
+    <view>
+      <view class="h1">错题本</view>
+      <view class="muted">未掌握 {{stats.unmastered}} · 已掌握 {{stats.mastered}}</view>
+    </view>
+    <button class="btn primary sm" bindtap="startWrong">开始错题练习</button>
+  </view>
+
+  <view class="card">
+    <view class="row" style="gap:16rpx">
+      <picker class="flex1" mode="selector" range="{{bankLabels}}" value="{{bankIdx}}" bindchange="onBank">
+        <view class="picker">{{bankLabels[bankIdx]}}</view>
+      </picker>
+      <picker class="flex1" mode="selector" range="{{typeLabels}}" value="{{typeIdx}}" bindchange="onType">
+        <view class="picker">{{typeLabels[typeIdx]}}</view>
+      </picker>
+    </view>
+    <view class="row between" style="margin-top:20rpx">
+      <view>
+        <view>显示已掌握</view>
+        <view class="muted">连续答对 {{threshold}} 次自动标记为已掌握</view>
+      </view>
+      <switch checked="{{showMastered}}" color="#3b6ef6" bindchange="onShowMastered" />
+    </view>
+  </view>
+
+  <block wx:if="{{items.length}}">
+    <view wx:for="{{items}}" wx:key="id" class="card">
+      <view class="row tags">
+        <text class="tag blue">{{item.typeName}}</text>
+        <text class="tag gray">{{item.bankName}}</text>
+        <text class="tag {{item.mastered ? 'green' : 'red'}}">{{item.mastered ? '已掌握' : '未掌握'}}</text>
+      </view>
+      <view class="stem">{{item.stem}}</view>
+      <view class="row between foot">
+        <text class="muted">答错 {{item.wrongCount}} 次 · 连续答对 {{item.streak}}/{{threshold}}</text>
+      </view>
+      <view class="btn-row">
+        <button class="btn sm primary" data-qid="{{item.qid}}" bindtap="practiceOne">练习</button>
+        <button class="btn sm" data-id="{{item.id}}" data-mastered="{{item.mastered ? 1 : 0}}" bindtap="toggleMaster">{{item.mastered ? '重新学习' : '标记掌握'}}</button>
+        <button class="btn sm danger" data-id="{{item.id}}" bindtap="removeItem">移除</button>
+      </view>
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <view>暂无错题</view>
+    <view class="muted" style="margin-top:12rpx">练习中答错的题目会自动收录到这里</view>
+  </view>
+</view>

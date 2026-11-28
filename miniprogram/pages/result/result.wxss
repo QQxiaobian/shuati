@@ -1,0 +1,26 @@
+.score-card {
+  text-align: center;
+  padding: 44rpx 28rpx;
+}
+
+.score {
+  font-size: 92rpx;
+  font-weight: 700;
+  color: #3b6ef6;
+  line-height: 1.2;
+  margin-bottom: 8rpx;
+}
+
+.pass-tip {
+  display: inline-block;
+  margin-top: 18rpx;
+  padding: 8rpx 24rpx;
+  border-radius: 99rpx;
+  background: #e7f7ee;
+  color: #1a9c5b;
+  font-size: 24rpx;
+}
+
+.tags {
+  flex-wrap: wrap;
+}

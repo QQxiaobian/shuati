@@ -1,0 +1,57 @@
+<view class="page">
+  <view class="row between head">
+    <view>
+      <view class="h1">模拟考试</view>
+      <view class="muted">服务端判分 · 进行中可随时续考</view>
+    </view>
+    <button class="btn primary sm" bindtap="create">生成试卷</button>
+  </view>
+
+  <view class="h2">我的试卷</view>
+  <block wx:if="{{mine.length}}">
+    <view wx:for="{{mine}}" wx:key="id" class="card">
+      <view class="row between">
+        <view class="flex1">
+          <view class="cell-title">{{item.name}}</view>
+          <view class="muted">共 {{item.total}} 题 · 满分 {{item.totalScore}} 分 · {{item.duration}} 分钟</view>
+        </view>
+        <button class="btn sm primary" data-id="{{item.id}}" bindtap="startPaper">开始考试</button>
+      </view>
+      <view class="muted paper-time">创建于 {{item.time}}</view>
+    </view>
+  </block>
+  <view wx:else class="card">
+    <view class="muted">还没有试卷，点击右上角「生成试卷」按题库自动组卷。</view>
+  </view>
+
+  <block wx:if="{{shared.length}}">
+    <view class="h2" style="margin-top:30rpx">共享给我的试卷</view>
+    <view wx:for="{{shared}}" wx:key="id" class="card">
+      <view class="row between">
+        <view class="flex1">
+          <view class="cell-title">{{item.name}}</view>
+          <view class="muted">共 {{item.total}} 题 · 满分 {{item.totalScore}} 分 · {{item.duration}} 分钟</view>
+        </view>
+        <button class="btn sm primary" data-id="{{item.id}}" bindtap="startPaper">开始考试</button>
+      </view>
+      <view class="muted paper-time">来自 {{item.ownerName}} · {{item.time}}</view>
+    </view>
+  </block>
+
+  <view class="h2" style="margin-top:30rpx">成绩记录</view>
+  <view wx:if="{{records.length}}" class="card">
+    <view wx:for="{{records}}" wx:key="id" class="cell" data-paper="{{item.paperId}}" data-record="{{item.id}}" data-status="{{item.status}}" bindtap="openRecord">
+      <view class="flex1">
+        <view class="cell-title">{{item.name}}</view>
+        <view class="muted">{{item.time}}</view>
+      </view>
+      <view class="record-right">
+        <text class="tag {{item.cls}}">{{item.statusText}}</text>
+        <text class="record-score">{{item.scoreText}}</text>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="card">
+    <view class="muted">暂无考试记录。</view>
+  </view>
+</view>

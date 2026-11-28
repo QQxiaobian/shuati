@@ -532,6 +532,20 @@ function getCookie(req, name) {
   }
   return '';
 }
+/* 会话令牌：Web 端用 Cookie，小程序等原生客户端用 Bearer Token（或 x-token 头） */
+function getToken(req) {
+  const auth = String(req.headers.authorization || '');
+  if (/^Bearer\s+/i.test(auth)) {
+    const t = auth.replace(/^Bearer\s+/i, '').trim();
+    if (t) return t;
+  }
+  const xt = req.headers['x-token'];
+  if (xt) {
+    const t = String(xt).trim();
+    if (t) return t;
+  }
+  return getCookie(req, 'sid');
+}
 function setSessionCookie(res, token) {
   res.setHeader('Set-Cookie', `sid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_MS / 1000)}`);
 }
@@ -545,12 +559,12 @@ function createSession(res, uid) {
   return token;
 }
 function destroySession(req, res) {
-  const token = getCookie(req, 'sid');
+  const token = getToken(req);
   if (token) db.prepare('DELETE FROM sessions WHERE token=?').run(token);
   clearSessionCookie(res);
 }
 function me(req) {
-  const token = getCookie(req, 'sid');
+  const token = getToken(req);
   if (!token) return null;
   const s = db.prepare('SELECT user_id,expires_at FROM sessions WHERE token=?').get(token);
   if (!s) return null;
@@ -597,10 +611,12 @@ async function handleAuth(req, res) {
     }
     u.failCount = 0; u.lockedUntil = 0;
     putRow('users', u.id, { username: u.username, role: u.role, status: u.status }, u);
-    const old = getCookie(req, 'sid');
+    const old = getToken(req);
     if (old) db.prepare('DELETE FROM sessions WHERE token=?').run(old);
-    createSession(res, u.id);
-    return json(res, 200, { ok: true, user: u, db: buildDb(u) });
+    const token = createSession(res, u.id);
+    const out = { ok: true, user: u, db: buildDb(u) };
+    if (String(req.headers['x-client'] || '').toLowerCase() === 'miniprogram') out.token = token;
+    return json(res, 200, out);
   }
 
   if (action === 'register') {

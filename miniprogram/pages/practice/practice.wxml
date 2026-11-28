@@ -1,0 +1,65 @@
+<view class="page" wx:if="{{ready && q}}">
+  <view class="row between topbar">
+    <text class="link" bindtap="exit">← 退出</text>
+    <text class="link" bindtap="toggleMode">{{mode === 'recite' ? '切换刷题' : '切换背题'}}</text>
+  </view>
+
+  <view class="progress-line"><view class="in" style="width:{{percent}}%"></view></view>
+  <view class="row between" style="margin-bottom:14rpx">
+    <text class="muted">第 {{idx + 1}} / {{total}} 题 · 已答 {{answeredCount}} 题</text>
+    <text class="muted">{{bankName}}</text>
+  </view>
+
+  <view class="card qcard">
+    <view class="row tags">
+      <text class="tag blue">{{q.typeName}}</text>
+      <text class="tag gray">{{q.chapter}}</text>
+      <text class="tag gray">{{q.diffName}}</text>
+      <text wx:if="{{mode === 'recite'}}" class="tag amber">背题模式</text>
+    </view>
+    <view class="stem">{{q.stem}}</view>
+
+    <block wx:if="{{q.isChoice || q.isJudge}}">
+      <view wx:for="{{q.options}}" wx:key="k" class="opt {{item.cls}}" data-idx="{{index}}" bindtap="tapOption">
+        <text class="optk">{{item.disp}}</text>
+        <text class="optt">{{item.t}}</text>
+      </view>
+    </block>
+
+    <block wx:if="{{q.isText}}">
+      <textarea class="textarea" value="{{inputText}}" maxlength="-1" disabled="{{answered || mode === 'recite'}}" bindinput="onInput" placeholder="{{q.isEssay ? '请输入你的作答，提交后对照参考答案自评' : '请输入答案'}}" />
+      <button wx:if="{{!answered && mode !== 'recite'}}" class="btn primary block" style="margin-top:18rpx" bindtap="submitText">提交</button>
+    </block>
+
+    <button wx:if="{{q.isMulti && !answered && mode !== 'recite'}}" class="btn primary block" style="margin-top:8rpx" disabled="{{!multiSel}}" bindtap="submitMulti">提交答案</button>
+
+    <block wx:if="{{feedback.show}}">
+      <view wx:if="{{!q.isEssay}}" class="feedback {{feedback.right ? 'ok' : 'bad'}}">
+        <text wx:if="{{feedback.right}}">✓ 回答正确</text>
+        <text wx:else>✗ 回答错误，正确答案：{{feedback.answer}}</text>
+      </view>
+      <view wx:if="{{q.isEssay}}" class="analysis"><text class="fb-title">参考答案：</text>{{feedback.answer}}</view>
+      <view wx:if="{{feedback.essayPending}}" class="btn-row">
+        <button class="btn sm" bindtap="selfOk">已掌握</button>
+        <button class="btn sm danger" bindtap="selfBad">加入错题本</button>
+      </view>
+      <view wx:if="{{mode !== 'recite' || q.isEssay}}" class="analysis"><text class="fb-title">解析：</text>{{feedback.analysis}}</view>
+    </block>
+  </view>
+
+  <view class="btn-row" style="margin-top:24rpx">
+    <button class="btn" bindtap="prev" disabled="{{idx === 0}}">上一题</button>
+    <view class="flex1"></view>
+    <button wx:if="{{answered || mode === 'recite'}}" class="btn primary" bindtap="next">{{isLast ? '完成练习' : '下一题'}}</button>
+    <button wx:else class="btn primary" bindtap="skip">跳过</button>
+  </view>
+
+  <view wx:if="{{total > 1}}" class="card" style="margin-top:24rpx">
+    <view class="muted" style="margin-bottom:14rpx">答题卡（点击题号跳转）</view>
+    <view class="sheet">
+      <view wx:for="{{sheet}}" wx:key="i" class="sheet-item {{item.cls}}" data-i="{{item.i}}" bindtap="jump">{{item.i + 1}}</view>
+    </view>
+  </view>
+</view>
+
+<view wx:else class="empty">正在加载题目…</view>

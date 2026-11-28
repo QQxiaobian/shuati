@@ -1,0 +1,37 @@
+name: Release Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Package NAS server
+        run: |
+          zip -r "shutibao-nas-${GITHUB_REF_NAME}.zip" \
+            server.js index.html 404.html js \
+            Dockerfile docker-compose.yml README.md .dockerignore
+
+      - name: Package mini program
+        run: |
+          zip -r "shutibao-miniprogram-${GITHUB_REF_NAME}.zip" miniprogram
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 刷题宝 ${{ github.ref_name }}
+          files: |
+            shutibao-nas-*.zip
+            shutibao-miniprogram-*.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

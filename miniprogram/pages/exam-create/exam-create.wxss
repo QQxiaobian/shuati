@@ -1,0 +1,38 @@
+.bank-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #eef1f6;
+}
+
+.bank-item:last-child {
+  border-bottom: none;
+}
+
+.bank-item checkbox {
+  transform: scale(0.85);
+}
+
+.count-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.count-item {
+  width: calc(50% - 10rpx);
+  box-sizing: border-box;
+}
+
+.count-item .label {
+  display: block;
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-bottom: 10rpx;
+}
+
+.summary .row {
+  font-size: 30rpx;
+  font-weight: 600;
+}

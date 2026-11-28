@@ -1,6 +1,8 @@
 .git
 .gitignore
 .uploads
+.github
+miniprogram
 doc
 trae-html-share-packages
 data

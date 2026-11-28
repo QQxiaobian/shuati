@@ -1,0 +1,57 @@
+.login-page {
+  min-height: 100vh;
+  padding: 80rpx 44rpx 60rpx;
+  box-sizing: border-box;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 56rpx;
+}
+
+.logo {
+  width: 132rpx;
+  height: 132rpx;
+  margin: 0 auto 24rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(135deg, #3b6ef6, #6b8cff);
+  color: #fff;
+  font-size: 68rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 32rpx rgba(59, 110, 246, 0.35);
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.slogan {
+  margin-top: 12rpx;
+  color: #8a94a6;
+  font-size: 26rpx;
+}
+
+.addr-tip {
+  margin-top: 10rpx;
+}
+
+.switch-line {
+  text-align: center;
+  color: #3b6ef6;
+  font-size: 27rpx;
+  padding: 28rpx 0 6rpx;
+}
+
+.tip {
+  text-align: center;
+  color: #9aa3b2;
+  font-size: 24rpx;
+  line-height: 1.7;
+  margin-top: 20rpx;
+  padding: 0 20rpx;
+}

@@ -1,0 +1,94 @@
+<view class="page" wx:if="{{bank}}">
+  <view class="card">
+    <view class="row between">
+      <view class="h1 flex1">{{bank.name}}</view>
+      <text wx:if="{{isShared}}" class="tag green">共享题库</text>
+    </view>
+    <view class="muted">{{bank.desc || '暂无简介'}}</view>
+    <view class="stat-line">
+      <text class="stat-total">{{stats.total}} 题</text>
+      <text class="muted">单选 {{stats.single}} · 多选 {{stats.multi}} · 判断 {{stats.judge}} · 填空 {{stats.blank}} · 简答 {{stats.essay}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{resumeP || resumeR}}" class="card">
+    <view class="h2">继续上次进度</view>
+    <view wx:if="{{resumeP}}" class="cell">
+      <view>
+        <view>刷题：第 {{resumeP.idx}} / {{resumeP.total}} 题</view>
+        <view class="muted">已答 {{resumeP.answered}} 题</view>
+      </view>
+      <button class="btn sm primary" data-mode="practice" bindtap="resume">继续刷题</button>
+    </view>
+    <view wx:if="{{resumeR}}" class="cell">
+      <view>
+        <view>背题：第 {{resumeR.idx}} / {{resumeR.total}} 题</view>
+        <view class="muted">直接看答案与解析</view>
+      </view>
+      <button class="btn sm" data-mode="recite" bindtap="resume">继续背题</button>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="h2">开始练习</view>
+
+    <radio-group class="mode-row" bindchange="onMode">
+      <label class="mode-item"><radio value="seq" checked="{{mode === 'seq'}}" color="#3b6ef6" />顺序</label>
+      <label class="mode-item"><radio value="rand" checked="{{mode === 'rand'}}" color="#3b6ef6" />随机</label>
+      <label class="mode-item"><radio value="recite" checked="{{mode === 'recite'}}" color="#3b6ef6" />背题</label>
+    </radio-group>
+
+    <view class="filter-grid">
+      <view class="filter-item">
+        <text class="label">题型</text>
+        <picker mode="selector" range="{{typeLabels}}" value="{{typeIdx}}" bindchange="onType">
+          <view class="picker">{{typeLabels[typeIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">章节</text>
+        <picker mode="selector" range="{{chapters}}" value="{{chapIdx}}" bindchange="onChap">
+          <view class="picker">{{chapters[chapIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">难度</text>
+        <picker mode="selector" range="{{diffLabels}}" value="{{diffIdx}}" bindchange="onDiff">
+          <view class="picker">{{diffLabels[diffIdx]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="row between auto-row">
+      <view>
+        <view>答对自动下一题</view>
+        <view class="muted">单选题与判断题默认自动跳转</view>
+      </view>
+      <switch checked="{{autoNext}}" color="#3b6ef6" bindchange="onAutoNext" />
+    </view>
+
+    <view class="row between start-row">
+      <view>匹配题量：<text class="match-n">{{matchCount}}</text></view>
+      <button class="btn primary lg" disabled="{{!matchCount}}" bindtap="start">开始练习</button>
+    </view>
+    <view wx:if="{{stats.essay}}" class="muted" style="margin-top:12rpx">简答题不自动判分，可在提交后对照参考答案自评。</view>
+  </view>
+
+  <view wx:if="{{preview.length}}" class="card">
+    <view class="row between">
+      <view class="h2" style="margin-bottom:0">题目预览</view>
+      <text class="muted">共 {{matchCount}} 题{{matchCount > 80 ? '，显示前 80 题' : ''}}</text>
+    </view>
+    <view class="divider"></view>
+    <view wx:for="{{preview}}" wx:key="id" class="q-row" data-id="{{item.id}}" bindtap="openQuestion">
+      <view class="q-no">{{item.no}}</view>
+      <view class="flex1">
+        <view class="q-stem">{{item.stem}}</view>
+        <view class="muted">{{item.typeName}} · {{item.chapter}}</view>
+      </view>
+      <view class="q-arrow">›</view>
+    </view>
+  </view>
+</view>
+
+<view wx:else class="empty">题库加载中…</view>
