@@ -913,7 +913,9 @@ async function handleExamSubmit(req, res) {
       if ((q.type || '') === 'essay') continue; // 主观题不自动判分、不计分、不加入错题本
       const a = answers[q.qid] ?? null;
       const content = (a && typeof a === 'object') ? (a.content ?? '') : '';
-      const right = a ? gradeQ(q.type, q.answer ?? '', content) : false;
+      // 未作答（无记录或内容为空）不判错、不计分、不进入错题本
+      if (!a || String(content).trim() === '') continue;
+      const right = gradeQ(q.type, q.answer ?? '', content);
       if (right === true) { score += Number(q.score || 0); continue; }
       if (wrongOnce.has(q.qid)) continue;
       wrongOnce.add(q.qid);

@@ -1,12 +1,32 @@
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.search-bar .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-btn {
+  flex: none;
+  width: 150rpx;
+  height: 84rpx;
+  padding: 0;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 20rpx;
-  margin-top: 22rpx;
+  gap: 14rpx;
+  margin-top: 20rpx;
 }
 
 .filter-item {
-  width: calc(50% - 10rpx);
+  flex: 1 1 45%;
+  width: auto;
+  min-width: 0;
   box-sizing: border-box;
 }
 
@@ -20,6 +40,18 @@
 .fb-title {
   font-weight: 600;
   color: #374151;
+}
+
+.result-actions {
+  flex-wrap: nowrap;
+  margin-top: 14rpx;
+}
+
+.result-actions .btn {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding: 0 8rpx;
 }
 
 .pager-row {

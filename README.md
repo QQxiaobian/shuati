@@ -71,7 +71,7 @@ node server.js
 ### 开发调试
 
 1. 用微信开发者工具「导入项目」，目录选择 `miniprogram/`。
-2. 把 `project.config.json` 里的 `appid` 换成自己的小程序 AppID（也可先用测试号）。
+2. 项目已配置 AppID `wx47e272ab31548041`；如果你 fork 后使用自己的小程序，请替换 `project.config.json` 里的 `appid`。
 3. 在开发者工具「详情 → 本地设置」勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」，即可直接连接 `http://huihui.work.gd:8200`。
 4. 登录页填写服务器地址与账号密码即可使用，默认地址为 `http://huihui.work.gd:8200`。
 
@@ -105,8 +105,8 @@ node server.js
 - `shutibao-miniprogram-<版本>.zip`：微信小程序源码（miniprogram/）。
 
 ```bash
-git tag v1.2.2
-git push origin v1.2.2
+git tag v1.2.3
+git push origin v1.2.3
 ```
 
 ## 功能一览

@@ -10,15 +10,12 @@
   flex: 1;
 }
 
-.q-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12rpx;
+.q-item {
   padding: 20rpx 0;
   border-bottom: 1rpx solid #eef1f6;
 }
 
-.q-row:last-child {
+.q-item:last-child {
   border-bottom: none;
 }
 
@@ -26,4 +23,12 @@
   font-size: 28rpx;
   line-height: 1.55;
   color: #1f2937;
+}
+
+.q-actions {
+  margin-top: 14rpx;
+}
+
+.q-actions .btn {
+  flex: 1;
 }

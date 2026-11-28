@@ -28,18 +28,16 @@
       <button class="btn sm" data-bank="{{item.bankId}}" data-mode="recite" bindtap="startGroup">{{item.rText}}</button>
     </view>
     <view class="divider"></view>
-    <view wx:for="{{item.items}}" wx:for-item="q" wx:key="id" class="q-row">
-      <view class="flex1">
-        <view class="row tags" style="flex-wrap:wrap;margin-bottom:6rpx">
-          <text class="tag blue">{{q.typeName}}</text>
-          <text class="tag gray">{{q.chapter}}</text>
-          <text class="tag gray">收藏于 {{q.time}}</text>
-        </view>
-        <view class="q-stem">{{q.stem}}</view>
+    <view wx:for="{{item.items}}" wx:for-item="q" wx:key="id" class="q-item">
+      <view class="row tags" style="flex-wrap:wrap;margin-bottom:6rpx">
+        <text class="tag blue">{{q.typeName}}</text>
+        <text class="tag gray">{{q.chapter}}</text>
+        <text class="tag gray">收藏于 {{q.time}}</text>
       </view>
-      <view class="row" style="gap:8rpx;flex:none">
-        <button class="btn sm" style="flex:none" data-qid="{{q.qid}}" bindtap="practiceOne">练这题</button>
-        <button class="btn sm ghost" style="flex:none" data-qid="{{q.qid}}" bindtap="removeFav">★</button>
+      <view class="q-stem">{{q.stem}}</view>
+      <view class="btn-row q-actions">
+        <button class="btn sm" data-qid="{{q.qid}}" bindtap="practiceOne">练这题</button>
+        <button class="btn sm ghost" data-qid="{{q.qid}}" bindtap="removeFav">★ 取消收藏</button>
       </view>
     </view>
     <view class="btn-row">

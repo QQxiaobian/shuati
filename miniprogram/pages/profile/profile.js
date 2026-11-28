@@ -9,7 +9,7 @@ Page({
     avatar: '?',
     server: '',
     syncing: false,
-    version: '1.2.2',
+    version: '1.2.3',
     favCount: 0,
     stats: { banks: 0, questions: 0, wrong: 0, records: 0 },
     showPwd: false,

@@ -1,8 +1,8 @@
 <view class="page">
   <view class="card">
-    <view class="row" style="gap:16rpx">
-      <input class="input flex1" value="{{kw}}" bindinput="onKw" placeholder="输入关键词，多个关键词以空格分隔" maxlength="100" />
-      <button class="btn primary" bindtap="search">搜索</button>
+    <view class="search-bar">
+      <input class="input flex1" value="{{kw}}" bindinput="onKw" placeholder="输入关键词" maxlength="100" />
+      <button class="btn primary search-btn" bindtap="search">搜索</button>
     </view>
     <view class="filters">
       <view class="filter-item">
@@ -50,7 +50,7 @@
       <view wx:for="{{item.options}}" wx:for-item="o" wx:key="k" class="muted"> {{o.k}}. {{o.t}}</view>
       <view class="analysis"><text class="fb-title">答案：</text>{{item.answer}}</view>
       <view class="analysis"><text class="fb-title">解析：</text>{{item.analysis}}</view>
-      <view class="btn-row" style="flex-wrap:wrap">
+      <view class="btn-row result-actions">
         <button class="btn sm primary" data-id="{{item.id}}" bindtap="practiceOne">练这题</button>
         <button class="btn sm" data-id="{{item.id}}" bindtap="toggleFav">{{item.fav ? '★ 已收藏' : '☆ 收藏'}}</button>
         <button class="btn sm ghost" data-id="{{item.bankId}}" bindtap="locateBank">定位题库</button>
