@@ -8,8 +8,9 @@
   <view class="card">
     <view class="field">
       <text class="label">服务器地址</text>
-      <input class="input" value="{{server}}" bindinput="onServer" placeholder="https://huihui.work.gd:8200" />
+      <input class="input" value="{{server}}" bindinput="onServer" placeholder="http://huihui.work.gd:8200" />
       <view class="muted addr-tip">你的 NAS 服务地址，登录后也可在「我的」中修改</view>
+      <view class="help-link" bindtap="showHelp">体验版 HTTP 无法登录？查看设置方法</view>
     </view>
     <view class="field">
       <text class="label">用户名</text>

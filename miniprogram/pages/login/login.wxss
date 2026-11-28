@@ -40,6 +40,12 @@
   margin-top: 10rpx;
 }
 
+.help-link {
+  margin-top: 10rpx;
+  color: #3b6ef6;
+  font-size: 24rpx;
+}
+
 .switch-line {
   text-align: center;
   color: #3b6ef6;

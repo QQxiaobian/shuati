@@ -40,7 +40,7 @@ Page({
 
     if (!server) return this.tip('请填写服务器地址');
     if (!/^https?:\/\//i.test(server)) {
-      return this.tip('服务器地址需以 https:// 开头（微信小程序要求 HTTPS）');
+      return this.tip('服务器地址需以 http:// 或 https:// 开头');
     }
     if (!username || !password) return this.tip('请输入用户名和密码');
     if (!/^[\u4e00-\u9fa5A-Za-z0-9_]{3,32}$/u.test(username)) {
@@ -60,6 +60,20 @@ Page({
     } finally {
       this.setData({ loading: false });
     }
+  },
+
+  showHelp() {
+    wx.showModal({
+      title: '体验版 HTTP 登录设置',
+      content:
+        '1. 手机打开体验版，点右上角「···」→「开发调试」开启；\n' +
+        '2. 从最近任务中完全关闭小程序，再重新进入；\n' +
+        '3. 服务器地址填写 http://huihui.work.gd:8200（注意是 http）；\n' +
+        '4. 仍失败请确认手机网络能访问该地址。\n\n' +
+        '长期方案：为 NAS 配置 HTTPS 443，并在小程序后台配置 request 合法域名。',
+      showCancel: false,
+      confirmText: '知道了'
+    });
   },
 
   tip(msg) {
