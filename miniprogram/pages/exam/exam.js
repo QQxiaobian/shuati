@@ -159,7 +159,16 @@ Page({
     if (!content) delete this.answers[qid];
     else this.answers[qid] = { content, ts: Date.now() };
     this.record.answers = this.answers;
-    store.put('examRecords', this.record);
+    // 只同步作答内容，题目快照由服务端保存，避免频繁上传整份试卷
+    store.put('examRecords', {
+      id: this.record.id,
+      paperId: this.record.paperId,
+      userId: this.record.userId,
+      answers: this.answers,
+      startedAt: this.record.startedAt,
+      deadline: this.record.deadline,
+      status: 'ongoing'
+    });
     if (silent) {
       this.setData({ answeredCount: Object.keys(this.answers).length, inputText: String(content || '') });
     } else {
@@ -228,8 +237,13 @@ Page({
       content: '作答已保存到服务器，可稍后在「考试」页继续作答。确定退出吗？',
       success: res => {
         if (!res.confirm) return;
-        store.save();
-        wx.navigateBack();
+        wx.showLoading({ title: '正在保存', mask: true });
+        store.flush()
+          .catch(() => {})
+          .then(() => {
+            wx.hideLoading();
+            wx.navigateBack();
+          });
       }
     });
   }

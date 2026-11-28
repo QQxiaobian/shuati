@@ -34,16 +34,16 @@
     <button wx:if="{{q.isMulti && !answered && mode !== 'recite'}}" class="btn primary block" style="margin-top:8rpx" disabled="{{!multiSel}}" bindtap="submitMulti">提交答案</button>
 
     <block wx:if="{{feedback.show}}">
-      <view wx:if="{{!q.isEssay}}" class="feedback {{feedback.right ? 'ok' : 'bad'}}">
+      <view wx:if="{{mode !== 'recite' && !q.isEssay}}" class="feedback {{feedback.right ? 'ok' : 'bad'}}">
         <text wx:if="{{feedback.right}}">✓ 回答正确</text>
         <text wx:else>✗ 回答错误，正确答案：{{feedback.answer}}</text>
       </view>
-      <view wx:if="{{q.isEssay}}" class="analysis"><text class="fb-title">参考答案：</text>{{feedback.answer}}</view>
+      <view wx:if="{{mode === 'recite' || q.isEssay}}" class="analysis"><text class="fb-title">正确答案：</text>{{feedback.answer}}</view>
       <view wx:if="{{feedback.essayPending}}" class="btn-row">
         <button class="btn sm" bindtap="selfOk">已掌握</button>
         <button class="btn sm danger" bindtap="selfBad">加入错题本</button>
       </view>
-      <view wx:if="{{mode !== 'recite' || q.isEssay}}" class="analysis"><text class="fb-title">解析：</text>{{feedback.analysis}}</view>
+      <view class="analysis"><text class="fb-title">解析：</text>{{feedback.analysis}}</view>
     </block>
   </view>
 
