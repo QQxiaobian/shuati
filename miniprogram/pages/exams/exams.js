@@ -57,6 +57,7 @@ Page({
       totalScore: p.totalScore || 0,
       duration: (p.config && p.config.duration) || 90,
       time: U.fmtTime(p.createdAt),
+      isMine: p.userId === u.id,
       ownerName: (store.table('users').find(x => x.id === p.userId) || {}).nickname || '其他用户'
     });
 
@@ -120,6 +121,46 @@ Page({
     } finally {
       this.starting = false;
     }
+  },
+
+  renamePaper(e) {
+    const id = e.currentTarget.dataset.id;
+    const p = store.table('papers').find(x => x.id === id);
+    if (!p) return;
+    wx.showModal({
+      title: '试卷改名',
+      editable: true,
+      content: '当前名称：' + (p.name || '未命名试卷'),
+      placeholderText: '请输入新的试卷名称',
+      success: res => {
+        if (!res.confirm) return;
+        const name = String(res.content || '').trim();
+        if (!name) return wx.showToast({ title: '名称不能为空', icon: 'none' });
+        p.name = name;
+        store.put('papers', p);
+        store.flush().catch(() => {});
+        this.render();
+        wx.showToast({ title: '已保存', icon: 'success' });
+      }
+    });
+  },
+
+  deletePaper(e) {
+    const id = e.currentTarget.dataset.id;
+    const p = store.table('papers').find(x => x.id === id);
+    if (!p) return;
+    wx.showModal({
+      title: '删除试卷',
+      content: '删除后该试卷不可恢复，历史考试记录仍会保留。确定删除「' + (p.name || '未命名试卷') + '」吗？',
+      success: res => {
+        if (!res.confirm) return;
+        store.table('paperShares').filter(s => s.paperId === id).forEach(s => store.remove('paperShares', s.id));
+        store.remove('papers', id);
+        store.flush().catch(() => {});
+        this.render();
+        wx.showToast({ title: '试卷已删除', icon: 'none' });
+      }
+    });
   },
 
   openRecord(e) {

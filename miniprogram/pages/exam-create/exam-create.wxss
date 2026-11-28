@@ -36,3 +36,8 @@
   font-size: 30rpx;
   font-weight: 600;
 }
+
+.score-input {
+  width: 130rpx;
+  flex: none;
+}

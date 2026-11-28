@@ -1,0 +1,67 @@
+<view class="page">
+  <view class="card">
+    <view class="h2">{{bankName}}</view>
+    <view class="muted">指定用户分享后，对方可在「共享给我」中打开；链接分享可复制给其他用户。</view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 'user' ? 'active' : ''}}" data-tab="user" bindtap="switchTab">指定用户</view>
+    <view class="tab {{tab === 'link' ? 'active' : ''}}" data-tab="link" bindtap="switchTab">分享链接</view>
+  </view>
+
+  <view wx:if="{{tab === 'user'}}" class="card">
+    <view class="row" style="gap:16rpx">
+      <input class="input flex1" value="{{kw}}" bindinput="onKw" placeholder="输入用户名或昵称" />
+      <button class="btn primary" bindtap="searchUsers">搜索</button>
+    </view>
+    <view class="divider"></view>
+    <block wx:if="{{results.length}}">
+      <view wx:for="{{results}}" wx:key="id" class="cell">
+        <view>
+          <view>{{item.name}}</view>
+          <view class="muted">@{{item.username}}</view>
+        </view>
+        <text wx:if="{{item.shared}}" class="tag green">已分享</text>
+        <button wx:else class="btn sm primary" data-id="{{item.id}}" bindtap="shareTo">分享</button>
+      </view>
+    </block>
+    <view wx:elif="{{searched}}" class="empty">未找到匹配用户</view>
+    <view wx:else class="empty">输入关键词搜索要分享的用户</view>
+  </view>
+
+  <view wx:if="{{tab === 'link'}}" class="card">
+    <block wx:if="{{linkToken}}">
+      <view class="field">
+        <text class="label">分享链接</text>
+        <textarea class="textarea" disabled value="{{linkUrl}}" />
+      </view>
+      <view class="btn-row">
+        <button class="btn primary sm" bindtap="copyLink">复制链接</button>
+        <button class="btn sm" bindtap="copyToken">复制令牌</button>
+      </view>
+      <view class="btn-row">
+        <button class="btn sm" bindtap="resetLink">重置链接</button>
+        <button class="btn sm danger" bindtap="revokeLink">撤销链接</button>
+      </view>
+      <view class="muted" style="margin-top:14rpx">重置后旧链接立即失效；已接受分享的用户不受影响。</view>
+    </block>
+    <block wx:else>
+      <view class="muted" style="margin-bottom:18rpx">尚未生成分享链接。生成后可复制链接或令牌，让其他用户接受分享。</view>
+      <button class="btn primary" bindtap="genLink">生成链接</button>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="h2">当前分享（{{shares.length}}）</view>
+    <block wx:if="{{shares.length}}">
+      <view wx:for="{{shares}}" wx:key="id" class="cell">
+        <view>
+          <view>{{item.name}}</view>
+          <view class="muted">{{item.time}}</view>
+        </view>
+        <button class="btn sm danger" data-id="{{item.id}}" bindtap="revokeShare">撤销</button>
+      </view>
+    </block>
+    <view wx:else class="empty">暂无分享</view>
+  </view>
+</view>

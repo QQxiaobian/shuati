@@ -4,18 +4,35 @@ const U = require('../../utils/util');
 const api = require('../../utils/api');
 const app = getApp();
 
+const DIFF_OPTIONS = [
+  { key: 'easy', label: '简单' },
+  { key: 'mid', label: '中等' },
+  { key: 'hard', label: '困难' },
+  { key: 'none', label: '未设置' }
+];
+
 Page({
   data: {
     name: '',
     banks: [],
     selectedBanks: [],
     counts: { single: 10, multi: 5, judge: 10, blank: 5, essay: 0 },
+    scores: { single: 2, multi: 3, judge: 1, blank: 2, essay: 0 },
+    chapOptions: [],
+    chaps: [],
+    diffOptions: DIFF_OPTIONS.map(d => ({ key: d.key, label: d.label, checked: false })),
+    diffs: [],
     duration: 90,
     passPct: 60,
     randomOnRetake: false,
+    shuffleOpts: false,
     totalCount: 30,
     totalScore: 55,
     submitting: false
+  },
+
+  onLoad(options) {
+    this.presetBank = (options && options.bank) || '';
   },
 
   onShow() {
@@ -45,21 +62,54 @@ Page({
     const db = store.getDB();
     if (!db) return;
     const questions = db.questions || [];
-    const selected = this.data.selectedBanks;
-    const banks = (db.banks || []).map(b => ({
+    let selected = this.data.selectedBanks.slice();
+    if (!selected.length && this.presetBank) selected = [this.presetBank];
+    const banks = store.readableBanks().map(b => ({
       id: b.id,
       name: b.name,
       count: questions.filter(q => q.bankId === b.id).length,
       checked: selected.indexOf(b.id) >= 0
     }));
-    this.setData({ banks });
-    this.updateTotal();
+    const valid = selected.filter(id => banks.some(b => b.id === id));
+    this.setData({ banks, selectedBanks: valid }, () => {
+      this.updateChapters();
+      this.updateTotal();
+    });
+  },
+
+  updateChapters() {
+    const set = [];
+    this.data.selectedBanks.forEach(id => {
+      store.questionsOfBank(id).forEach(q => {
+        const c = q.chapter || '未设置章节';
+        if (set.indexOf(c) < 0) set.push(c);
+      });
+    });
+    set.sort();
+    const chaps = this.data.chaps.filter(c => set.indexOf(c) >= 0);
+    const chapOptions = set.map(c => ({ name: c, checked: chaps.indexOf(c) >= 0 }));
+    this.setData({ chapOptions, chaps });
   },
 
   onName(e) { this.setData({ name: e.detail.value }); },
 
   onBanks(e) {
-    this.setData({ selectedBanks: e.detail.value || [] });
+    this.setData({ selectedBanks: e.detail.value || [] }, () => {
+      this.updateChapters();
+      this.updateTotal();
+    });
+  },
+
+  onChaps(e) {
+    this.setData({ chaps: e.detail.value || [] });
+  },
+
+  onDiffs(e) {
+    const diffs = e.detail.value || [];
+    this.setData({
+      diffs,
+      diffOptions: DIFF_OPTIONS.map(d => ({ key: d.key, label: d.label, checked: diffs.indexOf(d.key) >= 0 }))
+    });
   },
 
   onCount(e) {
@@ -70,15 +120,27 @@ Page({
     this.setData(patch, () => this.updateTotal());
   },
 
+  onScore(e) {
+    const type = e.currentTarget.dataset.type;
+    const n = Math.max(0, parseFloat(e.detail.value) || 0);
+    const patch = {};
+    patch['scores.' + type] = n;
+    this.setData(patch, () => this.updateTotal());
+  },
+
   onDuration(e) { this.setData({ duration: e.detail.value }); },
   onPassPct(e) { this.setData({ passPct: e.detail.value }); },
   onRandom(e) { this.setData({ randomOnRetake: e.detail.value }); },
+  onShuffle(e) { this.setData({ shuffleOpts: e.detail.value }); },
 
   updateTotal() {
     const c = this.data.counts;
+    const s = this.data.scores;
     const n = k => Math.max(0, parseInt(c[k], 10) || 0);
+    const sc = k => Math.max(0, Number(s[k]) || 0);
     const totalCount = n('single') + n('multi') + n('judge') + n('blank') + n('essay');
-    const totalScore = n('single') * 2 + n('multi') * 3 + n('judge') * 1 + n('blank') * 2;
+    const totalScore = n('single') * sc('single') + n('multi') * sc('multi')
+      + n('judge') * sc('judge') + n('blank') * sc('blank');
     this.setData({ totalCount, totalScore: Math.round(totalScore * 10) / 10 });
   },
 
@@ -98,11 +160,13 @@ Page({
         name: String(this.data.name || '').trim(),
         banks: this.data.selectedBanks,
         counts: this.data.counts,
-        scores: { single: 2, multi: 3, judge: 1, blank: 2, essay: 0 },
+        scores: this.data.scores,
+        chaps: this.data.chaps,
+        diffs: this.data.diffs,
         duration: Number(this.data.duration) || 90,
         passPct: Number(this.data.passPct) || 60,
         randomOnRetake: !!this.data.randomOnRetake,
-        shuffleOpts: false
+        shuffleOpts: !!this.data.shuffleOpts
       };
       const r = await api.request('/api/exam/create', { method: 'POST', data: payload });
       if (!r.ok) {

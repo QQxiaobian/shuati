@@ -116,3 +116,50 @@
   line-height: 52rpx;
   margin-left: 12rpx;
 }
+
+.btn-row.wrap {
+  flex-wrap: wrap;
+}
+
+.star {
+  flex: none;
+  width: 60rpx;
+  height: 60rpx;
+  margin-left: 10rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c0c7d4;
+  font-size: 36rpx;
+}
+
+.star.on {
+  color: #f5a623;
+}
+
+.pager-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+  margin-top: 22rpx;
+}
+
+.opt.read {
+  border-color: #e3e8f0;
+  background: #fbfcfe;
+}
+
+.fb-title {
+  font-weight: 600;
+  color: #374151;
+}
+
+.modal-foot.wrap {
+  flex-wrap: wrap;
+}
+
+.modal-foot.wrap .btn {
+  flex: 1 1 40%;
+}

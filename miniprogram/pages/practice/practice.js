@@ -15,6 +15,7 @@ Page({
     bankName: '',
     inputText: '',
     multiSel: '',
+    reciteOnly: false,
     feedback: { show: false, right: false, answer: '', analysis: '', essayPending: false },
     sheet: []
   },
@@ -37,6 +38,7 @@ Page({
     if (!ps.answers || typeof ps.answers !== 'object') ps.answers = {};
     if (ps.idx >= ps.qids.length) ps.idx = ps.qids.length - 1;
     if (ps.idx < 0) ps.idx = 0;
+    if (ps.shuffleOpts && !ps.optMap) ps.optMap = store.genOptMap(ps.qids);
 
     this.ps = ps;
     this.inputs = {};
@@ -46,9 +48,11 @@ Page({
     const mode = ps.mode === 'recite' ? 'recite' : 'practice';
     let bankName = '练习';
     if (ps.scope === 'wrong') bankName = '错题练习';
+    else if (ps.scope === 'fav') bankName = '收藏练习';
+    else if (ps.scope === 'one') bankName = '单题练习';
     else if (ps.bankId) bankName = store.bankNameOf(ps.bankId);
 
-    this.setData({ ready: true, mode, bankName });
+    this.setData({ ready: true, mode, bankName, reciteOnly: !!ps.reciteOnly });
     this.refresh();
   },
 
@@ -69,32 +73,42 @@ Page({
     const answered = ps.answers[qid] || null;
     const recite = ps.mode === 'recite';
     const reveal = !!answered || recite;
+    const reciteOnly = !!ps.reciteOnly;
+    const optOrder = (ps.shuffleOpts && ps.optMap && ps.optMap[qid]) || null;
 
     let options = [];
     if (q.type === 'single' || q.type === 'multi') {
+      const idxs = optOrder || (q.options || []).map((_, i) => i);
       const sel = answered ? String(answered.content || '') : (this.selByQ[qid] || '');
-      options = (q.options || []).map((o, i) => {
+      options = idxs.map((origIdx, pos) => {
+        const o = (q.options || [])[origIdx];
+        if (!o) return null;
+        const isRight = String(q.answer || '').includes(o.k);
+        if (recite && reciteOnly && !isRight) return null;
         let cls = '';
         if (reveal) {
-          if (String(q.answer || '').includes(o.k)) cls = 'right';
+          if (isRight) cls = 'right';
           else if (sel.includes(o.k)) cls = 'wrong';
         } else if (sel.includes(o.k)) {
           cls = 'sel';
         }
-        return { k: o.k, t: o.t, disp: U.letterAt(i), cls };
-      });
+        return { k: o.k, t: o.t, disp: U.letterAt(pos), cls };
+      }).filter(Boolean);
     } else if (q.type === 'judge') {
+      const order = optOrder || ['正确', '错误'];
       const sel = answered ? String(answered.content || '') : '';
-      options = ['正确', '错误'].map((v, i) => {
+      options = order.map(v => {
+        const isRight = q.answer === v;
+        if (recite && reciteOnly && !isRight) return null;
         let cls = '';
         if (reveal) {
-          if (q.answer === v) cls = 'right';
+          if (isRight) cls = 'right';
           else if (answered && sel === v) cls = 'wrong';
         } else if (sel === v) {
           cls = 'sel';
         }
-        return { k: v, t: v, disp: i === 0 ? '✓' : '✗', cls };
-      });
+        return { k: v, t: v, disp: v === '正确' ? '✓' : '✗', cls };
+      }).filter(Boolean);
     }
     this.currentOptions = options;
 
@@ -138,6 +152,7 @@ Page({
         isJudge: q.type === 'judge',
         isText: q.type === 'blank' || q.type === 'essay',
         isEssay: q.type === 'essay',
+        fav: store.isFav(q.id),
         options
       },
       mode: recite ? 'recite' : 'practice',
@@ -149,6 +164,7 @@ Page({
       answeredCount: Object.keys(ps.answers).filter(k => ps.answers[k]).length,
       inputText,
       multiSel: this.selByQ[qid] || '',
+      reciteOnly,
       feedback,
       sheet
     });
@@ -250,6 +266,21 @@ Page({
     wx.showToast({ title: '已加入错题本', icon: 'none' });
   },
 
+  toggleFav() {
+    const q = this.currentQ;
+    if (!q) return;
+    const on = store.toggleFav(q);
+    this.refresh();
+    wx.showToast({ title: on ? '已收藏' : '已取消收藏', icon: 'none' });
+  },
+
+  toggleReciteOnly(e) {
+    if (!this.ps) return;
+    this.ps.reciteOnly = !!e.detail.value;
+    store.saveProgress(this.ps);
+    this.refresh();
+  },
+
   advance() {
     if (!this.ps) return;
     if (this.ps.idx < this.ps.qids.length - 1) {
@@ -284,7 +315,7 @@ Page({
     store.saveProgress(this.ps);
     this.ps.mode = this.ps.mode === 'recite' ? 'practice' : 'recite';
     store.saveProgress(this.ps);
-    this.setData({ mode: this.ps.mode });
+    this.setData({ mode: this.ps.mode, reciteOnly: !!this.ps.reciteOnly });
     this.refresh();
   },
 
@@ -294,12 +325,15 @@ Page({
     const total = ps.qids.length;
     const answered = ps.qids.filter(id => ps.answers[id]).length;
     this.finished = true;
-    if (!ps.noProgress && answered >= total) store.clearProgress(ps.scope, ps.bankId, ps.mode);
+    const reciteDone = ps.mode === 'recite';
+    if (!ps.noProgress && (reciteDone || answered >= total)) {
+      store.clearProgress(ps.scope, ps.bankId, ps.mode);
+    }
     this.ps = null;
     app.globalData.ps = null;
     wx.showModal({
-      title: answered >= total ? '练习完成' : '已到最后一题',
-      content: '本次完成 ' + answered + ' / ' + total + ' 题',
+      title: reciteDone ? '背题完成' : (answered >= total ? '练习完成' : '已到最后一题'),
+      content: reciteDone ? '本次共浏览 ' + total + ' 题' : '本次完成 ' + answered + ' / ' + total + ' 题',
       showCancel: false,
       success: () => this.back()
     });
@@ -311,7 +345,9 @@ Page({
     if (!ps.noProgress) {
       const total = ps.qids.length;
       const answered = ps.qids.filter(id => ps.answers[id]).length;
-      if (answered > 0 && answered < total) {
+      if (ps.mode === 'recite') {
+        store.saveProgress(ps);
+      } else if (answered > 0 && answered < total) {
         store.saveProgress(ps);
         wx.showToast({ title: '进度已保存', icon: 'none' });
       } else if (answered === 0) {

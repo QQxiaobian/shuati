@@ -1,0 +1,97 @@
+<view class="page">
+  <view class="card">
+    <view class="muted">{{bankName}} · 共 {{total}} 题</view>
+    <view class="h2" style="margin-top:8rpx">开始练习</view>
+    <view class="muted">选择练习方式与筛选条件，筛选为「且」关系。</view>
+  </view>
+
+  <view wx:if="{{resumeP || resumeR}}" class="card">
+    <view class="h2">继续上次进度</view>
+    <view wx:if="{{resumeP}}" class="cell">
+      <view>
+        <view>刷题：第 {{resumeP.idx}} / {{resumeP.total}} 题</view>
+        <view class="muted">已答 {{resumeP.answered}} 题</view>
+      </view>
+      <button class="btn sm primary" data-mode="practice" bindtap="resume">继续刷题</button>
+    </view>
+    <view wx:if="{{resumeR}}" class="cell">
+      <view>
+        <view>背题：第 {{resumeR.idx}} / {{resumeR.total}} 题</view>
+        <view class="muted">直接展示答案与解析</view>
+      </view>
+      <button class="btn sm" data-mode="recite" bindtap="resume">继续背题</button>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="h2">练习方式</view>
+    <radio-group class="mode-row" bindchange="onMode">
+      <label class="mode-item"><radio value="0" checked="{{modeIdx === 0}}" color="#3b6ef6" />顺序</label>
+      <label class="mode-item"><radio value="1" checked="{{modeIdx === 1}}" color="#3b6ef6" />随机</label>
+      <label class="mode-item"><radio value="2" checked="{{modeIdx === 2}}" color="#3b6ef6" />背题</label>
+    </radio-group>
+
+    <view class="switch-row">
+      <view>
+        <view>答对自动下一题</view>
+        <view class="muted">单选与判断题默认自动跳转</view>
+      </view>
+      <switch checked="{{autoNext}}" color="#3b6ef6" bindchange="onAutoNext" />
+    </view>
+    <view class="switch-row">
+      <view>
+        <view>选项乱序</view>
+        <view class="muted">打乱选择项展示顺序，不改变原题答案</view>
+      </view>
+      <switch checked="{{shuffleOpts}}" color="#3b6ef6" bindchange="onShuffle" />
+    </view>
+    <view class="switch-row">
+      <view>
+        <view>背题模式只显示正确选项</view>
+        <view class="muted">背题时隐藏错误选项</view>
+      </view>
+      <switch checked="{{reciteOnly}}" color="#3b6ef6" bindchange="onReciteOnly" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="h2">筛选条件（且关系）</view>
+    <view class="filters">
+      <view class="filter-item">
+        <text class="label">题型</text>
+        <picker mode="selector" range="{{typeLabels}}" value="{{typeIdx}}" bindchange="onType">
+          <view class="picker">{{typeLabels[typeIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">答题结果</text>
+        <picker mode="selector" range="{{resultLabels}}" value="{{resultIdx}}" bindchange="onResult">
+          <view class="picker">{{resultLabels[resultIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">判断题答案</text>
+        <picker mode="selector" range="{{judgeLabels}}" value="{{judgeIdx}}" bindchange="onJudge">
+          <view class="picker">{{judgeLabels[judgeIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">章节</text>
+        <picker mode="selector" range="{{chapters}}" value="{{chapIdx}}" bindchange="onChap">
+          <view class="picker">{{chapters[chapIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">难度</text>
+        <picker mode="selector" range="{{diffLabels}}" value="{{diffIdx}}" bindchange="onDiff">
+          <view class="picker">{{diffLabels[diffIdx]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="row between" style="margin-top:26rpx">
+      <view>匹配题量：<text class="match-n">{{matchCount}}</text></view>
+      <button class="btn primary lg" disabled="{{!matchCount}}" bindtap="start">开始练习</button>
+    </view>
+  </view>
+</view>

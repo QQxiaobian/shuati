@@ -2,9 +2,15 @@
   <view class="row between head">
     <view>
       <view class="h1">错题本</view>
-      <view class="muted">未掌握 {{stats.unmastered}} · 已掌握 {{stats.mastered}}</view>
+      <view class="muted">未掌握 {{counts.unmastered}} · 已掌握 {{counts.mastered}} · 已失效 {{counts.invalid}}</view>
     </view>
     <button class="btn primary sm" bindtap="startWrong">开始错题练习</button>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{status === 'unmastered' ? 'active' : ''}}" data-status="unmastered" bindtap="onStatus">未掌握（{{counts.unmastered}}）</view>
+    <view class="tab {{status === 'mastered' ? 'active' : ''}}" data-status="mastered" bindtap="onStatus">已掌握（{{counts.mastered}}）</view>
+    <view class="tab {{status === 'invalid' ? 'active' : ''}}" data-status="invalid" bindtap="onStatus">已失效（{{counts.invalid}}）</view>
   </view>
 
   <view class="card">
@@ -17,35 +23,38 @@
       </picker>
     </view>
     <view class="row between" style="margin-top:20rpx">
-      <view>
-        <view>显示已掌握</view>
-        <view class="muted">连续答对 {{threshold}} 次自动标记为已掌握</view>
-      </view>
-      <switch checked="{{showMastered}}" color="#3b6ef6" bindchange="onShowMastered" />
+      <text class="link" bindtap="toggleAll">{{allChecked ? '取消全选' : '全选本页'}}</text>
+      <text class="muted">已选 {{selectedCount}} 题</text>
     </view>
+    <view wx:if="{{items.length}}" class="btn-row">
+      <button wx:if="{{status !== 'invalid'}}" class="btn sm" bindtap="batchMaster" disabled="{{!selectedCount}}">{{status === 'mastered' ? '恢复未掌握' : '标记已掌握'}}</button>
+      <button class="btn sm danger" bindtap="batchRemove" disabled="{{!selectedCount}}">移除选中</button>
+    </view>
+    <view class="muted" style="margin-top:14rpx">连续答对 {{threshold}} 次自动标记为已掌握</view>
   </view>
 
   <block wx:if="{{items.length}}">
     <view wx:for="{{items}}" wx:key="id" class="card">
       <view class="row tags">
+        <view class="ck {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleCheck">{{item.checked ? '✓' : ''}}</view>
         <text class="tag blue">{{item.typeName}}</text>
         <text class="tag gray">{{item.bankName}}</text>
-        <text class="tag {{item.mastered ? 'green' : 'red'}}">{{item.mastered ? '已掌握' : '未掌握'}}</text>
+        <text class="tag {{item.invalid ? 'gray' : (item.mastered ? 'green' : 'red')}}">{{item.invalid ? '已失效' : (item.mastered ? '已掌握' : '未掌握')}}</text>
       </view>
       <view class="stem">{{item.stem}}</view>
       <view class="row between foot">
         <text class="muted">答错 {{item.wrongCount}} 次 · 连续答对 {{item.streak}}/{{threshold}}</text>
       </view>
       <view class="btn-row">
-        <button class="btn sm primary" data-qid="{{item.qid}}" bindtap="practiceOne">练习</button>
-        <button class="btn sm" data-id="{{item.id}}" data-mastered="{{item.mastered ? 1 : 0}}" bindtap="toggleMaster">{{item.mastered ? '重新学习' : '标记掌握'}}</button>
+        <button wx:if="{{item.qid && !item.invalid}}" class="btn sm primary" data-qid="{{item.qid}}" bindtap="practiceOne">练习</button>
+        <button wx:if="{{!item.invalid}}" class="btn sm" data-id="{{item.id}}" bindtap="toggleMaster">{{item.mastered ? '重新学习' : '标记掌握'}}</button>
         <button class="btn sm danger" data-id="{{item.id}}" bindtap="removeItem">移除</button>
       </view>
     </view>
   </block>
 
   <view wx:else class="empty">
-    <view>暂无错题</view>
+    <view>{{status === 'unmastered' ? '暂无未掌握错题，保持住！' : (status === 'mastered' ? '暂无已掌握错题' : '暂无已失效记录')}}</view>
     <view class="muted" style="margin-top:12rpx">练习中答错的题目会自动收录到这里</view>
   </view>
 </view>

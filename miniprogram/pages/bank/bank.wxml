@@ -2,13 +2,14 @@
   <view class="card">
     <view class="row between">
       <view class="h1 flex1">{{bank.name}}</view>
-      <text wx:if="{{isShared}}" class="tag green">共享题库</text>
+      <text class="tag {{isOwn ? 'blue' : 'green'}}">{{isOwn ? '我的题库' : '共享题库'}}</text>
     </view>
-    <view class="muted">{{bank.desc || '暂无简介'}}</view>
+    <view class="muted">{{bank.intro || '暂无简介'}}</view>
     <view class="stat-line">
       <text class="stat-total">{{stats.total}} 题</text>
       <text class="muted">单选 {{stats.single}} · 多选 {{stats.multi}} · 判断 {{stats.judge}} · 填空 {{stats.blank}} · 简答 {{stats.essay}}</text>
     </view>
+    <view wx:if="{{!isOwn}}" class="muted" style="margin-top:10rpx">来自 {{ownerName}} · 只读</view>
   </view>
 
   <view wx:if="{{resumeP || resumeR}}" class="card">
@@ -30,63 +31,102 @@
   </view>
 
   <view class="card">
-    <view class="h2">开始练习</view>
+    <view class="btn-row wrap" style="margin-top:0">
+      <button class="btn primary" bindtap="startPractice" disabled="{{!stats.total}}">开始练习</button>
+      <button class="btn" bindtap="startExam" disabled="{{!stats.total}}">模拟考试</button>
+      <button wx:if="{{isOwn}}" class="btn" bindtap="openShare">分享</button>
+    </view>
+    <view wx:if="{{isOwn}}" class="btn-row wrap">
+      <button class="btn" bindtap="openEdit">编辑信息</button>
+      <button class="btn" bindtap="addQuestion">＋ 新增题目</button>
+      <button class="btn danger" bindtap="deleteBank">删除题库</button>
+    </view>
+    <view wx:if="{{!isOwn}}" class="btn-row wrap">
+      <button class="btn danger" bindtap="removeShare">移除共享</button>
+    </view>
+    <view wx:if="{{!isOwn}}" class="muted" style="margin-top:16rpx">共享题库为只读，可练习、背题与收藏。</view>
+  </view>
 
-    <radio-group class="mode-row" bindchange="onMode">
-      <label class="mode-item"><radio value="seq" checked="{{mode === 'seq'}}" color="#3b6ef6" />顺序</label>
-      <label class="mode-item"><radio value="rand" checked="{{mode === 'rand'}}" color="#3b6ef6" />随机</label>
-      <label class="mode-item"><radio value="recite" checked="{{mode === 'recite'}}" color="#3b6ef6" />背题</label>
-    </radio-group>
-
+  <view class="card">
+    <view class="h2">题目列表</view>
     <view class="filter-grid">
       <view class="filter-item">
-        <text class="label">题型</text>
         <picker mode="selector" range="{{typeLabels}}" value="{{typeIdx}}" bindchange="onType">
           <view class="picker">{{typeLabels[typeIdx]}}</view>
         </picker>
       </view>
       <view class="filter-item">
-        <text class="label">章节</text>
         <picker mode="selector" range="{{chapters}}" value="{{chapIdx}}" bindchange="onChap">
           <view class="picker">{{chapters[chapIdx]}}</view>
         </picker>
       </view>
       <view class="filter-item">
-        <text class="label">难度</text>
         <picker mode="selector" range="{{diffLabels}}" value="{{diffIdx}}" bindchange="onDiff">
           <view class="picker">{{diffLabels[diffIdx]}}</view>
         </picker>
       </view>
     </view>
-
-    <view class="row between auto-row">
-      <view>
-        <view>答对自动下一题</view>
-        <view class="muted">单选题与判断题默认自动跳转</view>
-      </view>
-      <switch checked="{{autoNext}}" color="#3b6ef6" bindchange="onAutoNext" />
-    </view>
-
-    <view class="row between start-row">
-      <view>匹配题量：<text class="match-n">{{matchCount}}</text></view>
-      <button class="btn primary lg" disabled="{{!matchCount}}" bindtap="start">开始练习</button>
-    </view>
-    <view wx:if="{{stats.essay}}" class="muted" style="margin-top:12rpx">简答题不自动判分，可在提交后对照参考答案自评。</view>
-  </view>
-
-  <view wx:if="{{preview.length}}" class="card">
-    <view class="row between">
-      <view class="h2" style="margin-bottom:0">题目预览</view>
-      <text class="muted">共 {{matchCount}} 题{{matchCount > 80 ? '，显示前 80 题' : ''}}</text>
+    <view class="row between" style="margin-top:18rpx">
+      <text class="muted">筛选结果 {{total}} 题</text>
+      <text class="muted">第 {{page}} / {{pageCount}} 页</text>
     </view>
     <view class="divider"></view>
-    <view wx:for="{{preview}}" wx:key="id" class="q-row" data-id="{{item.id}}" bindtap="openQuestion">
-      <view class="q-no">{{item.no}}</view>
-      <view class="flex1">
-        <view class="q-stem">{{item.stem}}</view>
-        <view class="muted">{{item.typeName}} · {{item.chapter}}</view>
+    <block wx:if="{{items.length}}">
+      <view wx:for="{{items}}" wx:key="id" class="q-row" data-id="{{item.id}}" bindtap="openQuestion">
+        <view class="q-no">{{item.no}}</view>
+        <view class="flex1">
+          <view class="q-stem">{{item.stem}}</view>
+          <view class="muted">{{item.typeName}} · {{item.chapter}} · {{item.diffName}}</view>
+        </view>
+        <view class="star {{item.fav ? 'on' : ''}}" data-id="{{item.id}}" catchtap="toggleStar">{{item.fav ? '★' : '☆'}}</view>
       </view>
-      <view class="q-arrow">›</view>
+      <view class="pager-row">
+        <button class="btn sm" bindtap="prevPage" disabled="{{page <= 1}}">上一页</button>
+        <text class="muted">{{page}} / {{pageCount}}</text>
+        <button class="btn sm" bindtap="nextPage" disabled="{{page >= pageCount}}">下一页</button>
+      </view>
+    </block>
+    <view wx:else class="empty">当前筛选条件下没有题目</view>
+  </view>
+
+  <view wx:if="{{detail.show}}" class="modal-mask" bindtap="closeDetail">
+    <view class="modal-box" catchtap="noop">
+      <view class="row tags" style="margin-bottom:10rpx">
+        <text class="tag blue">{{detail.typeName}}</text>
+        <text class="tag gray">{{detail.chapter}}</text>
+        <text class="tag gray">{{detail.diffName}}</text>
+      </view>
+      <view class="stem">{{detail.stem}}</view>
+      <view wx:for="{{detail.options}}" wx:key="k" class="opt read">
+        <text class="optk">{{item.k}}</text>
+        <text class="optt">{{item.t}}</text>
+      </view>
+      <view class="analysis"><text class="fb-title">答案：</text>{{detail.answer}}</view>
+      <view class="analysis"><text class="fb-title">解析：</text>{{detail.analysis}}</view>
+      <view class="modal-foot wrap">
+        <button class="btn primary" bindtap="practiceDetail">练这题</button>
+        <button class="btn" bindtap="favDetail">{{detail.fav ? '★ 已收藏' : '☆ 收藏'}}</button>
+        <button wx:if="{{isOwn}}" class="btn" bindtap="editDetail">编辑</button>
+        <button wx:if="{{isOwn}}" class="btn danger" bindtap="deleteDetail">删除</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showEdit}}" class="modal-mask" bindtap="closeEdit">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-h">编辑题库信息</view>
+      <view class="field">
+        <text class="label">题库名称 *</text>
+        <input class="input" maxlength="60" value="{{editName}}" bindinput="onEditName" />
+      </view>
+      <view class="field">
+        <text class="label">简介</text>
+        <textarea class="textarea" maxlength="300" value="{{editIntro}}" bindinput="onEditIntro" />
+      </view>
+      <view class="modal-foot">
+        <button class="btn" bindtap="closeEdit">取消</button>
+        <button class="btn primary" bindtap="saveBank">保存</button>
+      </view>
     </view>
   </view>
 </view>

@@ -1,7 +1,10 @@
 <view class="page" wx:if="{{ready && q}}">
   <view class="row between topbar">
     <text class="link" bindtap="exit">← 退出</text>
-    <text class="link" bindtap="toggleMode">{{mode === 'recite' ? '切换刷题' : '切换背题'}}</text>
+    <view class="row" style="gap:26rpx">
+      <text class="link" bindtap="toggleFav">{{q.fav ? '★ 已收藏' : '☆ 收藏'}}</text>
+      <text class="link" bindtap="toggleMode">{{mode === 'recite' ? '切换刷题' : '切换背题'}}</text>
+    </view>
   </view>
 
   <view class="progress-line"><view class="in" style="width:{{percent}}%"></view></view>
@@ -32,6 +35,11 @@
     </block>
 
     <button wx:if="{{q.isMulti && !answered && mode !== 'recite'}}" class="btn primary block" style="margin-top:8rpx" disabled="{{!multiSel}}" bindtap="submitMulti">提交答案</button>
+
+    <view wx:if="{{mode === 'recite'}}" class="switch-row">
+      <view class="muted">仅显示正确选项</view>
+      <switch checked="{{reciteOnly}}" color="#3b6ef6" bindchange="toggleReciteOnly" />
+    </view>
 
     <block wx:if="{{feedback.show}}">
       <view wx:if="{{mode !== 'recite' && !q.isEssay}}" class="feedback {{feedback.right ? 'ok' : 'bad'}}">

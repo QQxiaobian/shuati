@@ -22,3 +22,21 @@
 .foot {
   margin-bottom: 4rpx;
 }
+
+.ck {
+  flex: none;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 38rpx;
+  text-align: center;
+  border: 2rpx solid #cfd8e6;
+  border-radius: 8rpx;
+  color: #fff;
+  font-size: 26rpx;
+  box-sizing: border-box;
+}
+
+.ck.on {
+  background: #3b6ef6;
+  border-color: #3b6ef6;
+}

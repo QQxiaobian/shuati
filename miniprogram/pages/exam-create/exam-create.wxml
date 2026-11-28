@@ -22,27 +22,61 @@
     <view class="h2">题量与分值</view>
     <view class="count-grid">
       <view class="count-item">
-        <text class="label">单选题（2 分/题）</text>
-        <input class="input" type="number" value="{{counts.single}}" data-type="single" bindinput="onCount" />
+        <text class="label">单选题</text>
+        <view class="row" style="gap:10rpx">
+          <input class="input flex1" type="number" value="{{counts.single}}" data-type="single" bindinput="onCount" placeholder="题量" />
+          <input class="input score-input" type="number" value="{{scores.single}}" data-type="single" bindinput="onScore" placeholder="分值" />
+        </view>
       </view>
       <view class="count-item">
-        <text class="label">多选题（3 分/题）</text>
-        <input class="input" type="number" value="{{counts.multi}}" data-type="multi" bindinput="onCount" />
+        <text class="label">多选题</text>
+        <view class="row" style="gap:10rpx">
+          <input class="input flex1" type="number" value="{{counts.multi}}" data-type="multi" bindinput="onCount" placeholder="题量" />
+          <input class="input score-input" type="number" value="{{scores.multi}}" data-type="multi" bindinput="onScore" placeholder="分值" />
+        </view>
       </view>
       <view class="count-item">
-        <text class="label">判断题（1 分/题）</text>
-        <input class="input" type="number" value="{{counts.judge}}" data-type="judge" bindinput="onCount" />
+        <text class="label">判断题</text>
+        <view class="row" style="gap:10rpx">
+          <input class="input flex1" type="number" value="{{counts.judge}}" data-type="judge" bindinput="onCount" placeholder="题量" />
+          <input class="input score-input" type="number" value="{{scores.judge}}" data-type="judge" bindinput="onScore" placeholder="分值" />
+        </view>
       </view>
       <view class="count-item">
-        <text class="label">填空题（2 分/题）</text>
-        <input class="input" type="number" value="{{counts.blank}}" data-type="blank" bindinput="onCount" />
+        <text class="label">填空题</text>
+        <view class="row" style="gap:10rpx">
+          <input class="input flex1" type="number" value="{{counts.blank}}" data-type="blank" bindinput="onCount" placeholder="题量" />
+          <input class="input score-input" type="number" value="{{scores.blank}}" data-type="blank" bindinput="onScore" placeholder="分值" />
+        </view>
       </view>
       <view class="count-item">
         <text class="label">简答题（不计分）</text>
-        <input class="input" type="number" value="{{counts.essay}}" data-type="essay" bindinput="onCount" />
+        <input class="input" type="number" value="{{counts.essay}}" data-type="essay" bindinput="onCount" placeholder="题量" />
       </view>
     </view>
-    <view class="muted" style="margin-top:16rpx">简答题可入卷，但不自动判分、不计入满分。</view>
+    <view class="muted" style="margin-top:12rpx">左侧填题量，右侧填每题分值；简答题可入卷但不自动判分、不计入满分。</view>
+  </view>
+
+  <view wx:if="{{chapOptions.length}}" class="card">
+    <view class="h2">章节筛选</view>
+    <view class="muted" style="margin-bottom:8rpx">不勾选表示全部章节</view>
+    <checkbox-group bindchange="onChaps">
+      <label wx:for="{{chapOptions}}" wx:key="name" class="check-item">
+        <checkbox value="{{item.name}}" checked="{{item.checked}}" color="#3b6ef6" />
+        <text>{{item.name}}</text>
+      </label>
+    </checkbox-group>
+  </view>
+
+  <view class="card">
+    <view class="h2">难度筛选</view>
+    <view class="muted" style="margin-bottom:8rpx">不勾选表示全部难度</view>
+    <checkbox-group bindchange="onDiffs">
+      <label wx:for="{{diffOptions}}" wx:key="key" class="check-item">
+        <checkbox value="{{item.key}}" checked="{{item.checked}}" color="#3b6ef6" />
+        <text>{{item.label}}</text>
+      </label>
+    </checkbox-group>
   </view>
 
   <view class="card">
@@ -62,6 +96,13 @@
         <view class="muted">每次重考按原配置重新抽题</view>
       </view>
       <switch checked="{{randomOnRetake}}" color="#3b6ef6" bindchange="onRandom" />
+    </view>
+    <view class="row between" style="margin-top:22rpx">
+      <view>
+        <view>选项乱序</view>
+        <view class="muted">打乱选择题选项顺序</view>
+      </view>
+      <switch checked="{{shuffleOpts}}" color="#3b6ef6" bindchange="onShuffle" />
     </view>
   </view>
 

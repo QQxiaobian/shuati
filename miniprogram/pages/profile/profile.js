@@ -8,7 +8,8 @@ Page({
     avatar: '?',
     server: '',
     syncing: false,
-    version: '1.0.0',
+    version: '1.2.0',
+    favCount: 0,
     stats: { banks: 0, questions: 0, wrong: 0, records: 0 }
   },
 
@@ -38,10 +39,14 @@ Page({
     const records = store.myRecords().length;
     this.setData({
       stats: { banks, questions, wrong, records },
+      favCount: store.myFavorites().length,
       user: u,
       avatar: String(u.nickname || u.username || '?').slice(0, 1)
     });
   },
+
+  goSearch() { wx.navigateTo({ url: '/pages/search/search' }); },
+  goFavorites() { wx.navigateTo({ url: '/pages/favorites/favorites' }); },
 
   onServer(e) {
     this.setData({ server: e.detail.value });
@@ -51,7 +56,7 @@ Page({
     const raw = String(this.data.server || '').trim();
     if (!raw) return wx.showToast({ title: '请填写服务器地址', icon: 'none' });
     if (!/^https?:\/\//i.test(raw)) {
-      return wx.showToast({ title: '地址需以 https:// 开头', icon: 'none' });
+      return wx.showToast({ title: '地址需以 http:// 或 https:// 开头', icon: 'none' });
     }
     const saved = api.setBaseUrl(raw);
     this.setData({ server: saved });

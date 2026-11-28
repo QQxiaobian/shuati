@@ -1,0 +1,70 @@
+<view class="page">
+  <view class="card">
+    <view class="row" style="gap:16rpx">
+      <input class="input flex1" value="{{kw}}" bindinput="onKw" placeholder="输入关键词，多个关键词以空格分隔" maxlength="100" />
+      <button class="btn primary" bindtap="search">搜索</button>
+    </view>
+    <view class="filters">
+      <view class="filter-item">
+        <text class="label">题库</text>
+        <picker mode="selector" range="{{bankLabels}}" value="{{bankIdx}}" bindchange="onBank">
+          <view class="picker">{{bankLabels[bankIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">题型</text>
+        <picker mode="selector" range="{{typeLabels}}" value="{{typeIdx}}" bindchange="onType">
+          <view class="picker">{{typeLabels[typeIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">章节</text>
+        <picker mode="selector" range="{{chapters}}" value="{{chapIdx}}" bindchange="onChap">
+          <view class="picker">{{chapters[chapIdx]}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="label">难度</text>
+        <picker mode="selector" range="{{diffLabels}}" value="{{diffIdx}}" bindchange="onDiff">
+          <view class="picker">{{diffLabels[diffIdx]}}</view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!searched}}" class="empty">
+    <view>输入关键词开始搜索</view>
+    <view class="muted" style="margin-top:12rpx">支持题干、选项与解析</view>
+  </view>
+
+  <block wx:elif="{{results.length}}">
+    <view class="muted" style="margin:0 0 16rpx 6rpx">命中 {{total}} 题 · 第 {{page}} / {{pageCount}} 页</view>
+    <view wx:for="{{results}}" wx:key="id" class="card">
+      <view class="row tags" style="flex-wrap:wrap;margin-bottom:10rpx">
+        <text class="tag blue">{{item.typeName}}</text>
+        <text class="tag gray">{{item.chapter}}</text>
+        <text class="tag gray">{{item.diffName}}</text>
+        <text class="tag">{{item.bankName}}</text>
+      </view>
+      <view class="stem">{{item.stem}}</view>
+      <view wx:for="{{item.options}}" wx:for-item="o" wx:key="k" class="muted"> {{o.k}}. {{o.t}}</view>
+      <view class="analysis"><text class="fb-title">答案：</text>{{item.answer}}</view>
+      <view class="analysis"><text class="fb-title">解析：</text>{{item.analysis}}</view>
+      <view class="btn-row" style="flex-wrap:wrap">
+        <button class="btn sm primary" data-id="{{item.id}}" bindtap="practiceOne">练这题</button>
+        <button class="btn sm" data-id="{{item.id}}" bindtap="toggleFav">{{item.fav ? '★ 已收藏' : '☆ 收藏'}}</button>
+        <button class="btn sm ghost" data-id="{{item.bankId}}" bindtap="locateBank">定位题库</button>
+      </view>
+    </view>
+    <view class="pager-row">
+      <button class="btn sm" bindtap="prevPage" disabled="{{page <= 1}}">上一页</button>
+      <text class="muted">{{page}} / {{pageCount}}</text>
+      <button class="btn sm" bindtap="nextPage" disabled="{{page >= pageCount}}">下一页</button>
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <view>没有找到匹配题目</view>
+    <view class="muted" style="margin-top:12rpx">建议减少关键词或放宽筛选条件</view>
+  </view>
+</view>

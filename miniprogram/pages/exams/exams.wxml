@@ -18,6 +18,10 @@
         <button class="btn sm primary" data-id="{{item.id}}" bindtap="startPaper">开始考试</button>
       </view>
       <view class="muted paper-time">创建于 {{item.time}}</view>
+      <view class="btn-row">
+        <button class="btn sm" data-id="{{item.id}}" bindtap="renamePaper">改名</button>
+        <button class="btn sm danger" data-id="{{item.id}}" bindtap="deletePaper">删除试卷</button>
+      </view>
     </view>
   </block>
   <view wx:else class="card">

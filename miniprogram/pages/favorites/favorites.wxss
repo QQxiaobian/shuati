@@ -1,0 +1,21 @@
+.head {
+  margin: 8rpx 0 28rpx;
+}
+
+.q-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #eef1f6;
+}
+
+.q-row:last-child {
+  border-bottom: none;
+}
+
+.q-stem {
+  font-size: 28rpx;
+  line-height: 1.55;
+  color: #1f2937;
+}

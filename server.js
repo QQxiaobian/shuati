@@ -1001,6 +1001,40 @@ function serveStatic(req, res, pathname) {
   });
 }
 
+/* ---------------- 分享链接解析（小程序接受分享用） ---------------- */
+function handleShareResolve(req, res) {
+  if (req.method !== 'GET') return jfail(res, '方法不支持', 405);
+  const u = requireMe(req, res);
+  if (!u) return;
+  let token = '';
+  try {
+    token = String(new URL(req.url, 'http://localhost').searchParams.get('token') || '').trim();
+  } catch { /* ignore */ }
+  if (!token) return jfail(res, '缺少分享令牌');
+  const s = allRows('shares').find(x => (x.linkToken || '') === token && (x.status || '') === 'active');
+  if (!s) return json(res, 200, { ok: false, error: '链接已失效或不存在' });
+  const bank = getRow('banks', s.bankId || '');
+  if (!bank) return json(res, 200, { ok: false, error: '题库已删除' });
+  const owner = getRow('users', bank.ownerId || '');
+  if (!owner || (owner.status || 'active') !== 'active') {
+    return json(res, 200, { ok: false, error: '分享已失效' });
+  }
+  if ((bank.ownerId || '') === u.id) {
+    return json(res, 200, { ok: true, mine: true, bank: { id: bank.id, name: bank.name, intro: bank.intro || bank.desc || '' } });
+  }
+  const accepted = allRows('shares').some(x =>
+    (x.bankId || '') === bank.id && (x.targetUserId || '') === u.id && (x.status || '') === 'active');
+  const cnt = db.prepare('SELECT COUNT(*) AS n FROM questions WHERE bank_id=?').get(bank.id).n;
+  return json(res, 200, {
+    ok: true, accepted,
+    share: { bankId: bank.id, ownerId: bank.ownerId, linkToken: token },
+    bank: {
+      id: bank.id, name: bank.name, intro: bank.intro || bank.desc || '',
+      count: cnt, ownerName: owner.nickname || owner.username || '未知用户'
+    },
+  });
+}
+
 /* ---------------- 路由 ---------------- */
 const server = http.createServer(async (req, res) => {
   let pathname = '/';
@@ -1016,6 +1050,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/sync') return await handleSync(req, res);
     if (pathname === '/api/exam/create') return await handleExamCreate(req, res);
     if (pathname === '/api/exam/submit') return await handleExamSubmit(req, res);
+    if (pathname === '/api/share/resolve') return handleShareResolve(req, res);
     if (pathname.startsWith('/api/')) return jfail(res, '接口不存在', 404);
     return serveStatic(req, res, pathname);
   } catch (e) {

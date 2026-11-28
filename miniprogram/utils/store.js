@@ -217,6 +217,116 @@ function bankNameOf(id) {
   return b ? b.name : '未知题库';
 }
 
+/* ---------------- 用户与题库可见性 ---------------- */
+function findUser(id) { return table('users').find(x => x.id === id) || null; }
+function userNameOf(id) {
+  const u = findUser(id);
+  return u ? (u.nickname || u.username || '未知用户') : '未知用户';
+}
+function isOwner(bank) {
+  const u = getUser();
+  return !!(u && bank && bank.ownerId === u.id);
+}
+function shareFor(bank, uid) {
+  const id = uid || (getUser() || {}).id;
+  if (!bank || !id) return null;
+  return table('shares').find(s => s.bankId === bank.id && s.status === 'active' && s.targetUserId === id) || null;
+}
+function canReadBank(bank) {
+  const u = getUser();
+  if (!u || !bank) return false;
+  if (bank.ownerId === u.id) return true;
+  const s = shareFor(bank, u.id);
+  if (!s) return false;
+  const owner = findUser(bank.ownerId);
+  return !!(owner && (owner.status || 'active') === 'active');
+}
+function myBanks() {
+  const u = getUser();
+  return table('banks').filter(b => u && b.ownerId === u.id);
+}
+function sharedBanks() {
+  const u = getUser();
+  return table('banks').filter(b => u && b.ownerId !== u.id && canReadBank(b));
+}
+function readableBanks() { return [...myBanks(), ...sharedBanks()]; }
+function sharesOfBank(bankId) {
+  return table('shares').filter(s => s.bankId === bankId && s.status === 'active');
+}
+
+/* ---------------- 收藏 ---------------- */
+function isFav(qid) {
+  const u = getUser();
+  return !!(u && table('favorites').some(f => f.userId === u.id && f.questionId === qid));
+}
+function toggleFav(q) {
+  const u = getUser();
+  if (!u || !q) return false;
+  const ex = table('favorites').find(f => f.userId === u.id && f.questionId === q.id);
+  if (ex) { remove('favorites', ex.id); return false; }
+  put('favorites', {
+    id: U.uid(), userId: u.id, questionId: q.id, bankId: q.bankId, createdAt: U.nowTs()
+  });
+  return true;
+}
+function myFavorites() {
+  const u = getUser();
+  if (!u) return [];
+  return table('favorites').filter(f => f.userId === u.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+function latestAnswer(qid) {
+  const u = getUser();
+  if (!u) return null;
+  const list = table('answers').filter(a => a.userId === u.id && a.questionId === qid);
+  return list.length ? list[list.length - 1] : null;
+}
+
+/* 题目删除 / 分享撤销后，把本人相关错题标记为已失效 */
+function refreshWrongValidity() {
+  const u = getUser();
+  if (!u) return;
+  table('wrongBook').forEach(w => {
+    if (w.userId !== u.id || w.status === 'invalid') return;
+    const q = questionById(w.questionId);
+    const b = q && bankById(q.bankId);
+    if (!q || !b || !canReadBank(b)) {
+      w.status = 'invalid';
+      put('wrongBook', w);
+    }
+  });
+}
+
+/* 五维筛选：type/diff/chap/judge/result */
+function matchFilters(q, filters) {
+  const f = filters || {};
+  if (f.type && f.type !== '全部' && q.type !== f.type) return false;
+  if (f.diff && f.diff !== '全部' && (q.difficulty || 'none') !== f.diff) return false;
+  if (f.chap && f.chap !== '全部' && !U.chapterMatch(q.chapter, f.chap)) return false;
+  if (f.judge && f.judge !== '不限' && q.type === 'judge' && q.answer !== f.judge) return false;
+  if (f.result && f.result !== '全部') {
+    const a = latestAnswer(q.id);
+    if (f.result === '未做' && a) return false;
+    if (f.result === '答对' && (!a || a.correct !== true)) return false;
+    if (f.result === '答错' && (!a || a.correct !== false)) return false;
+  }
+  return true;
+}
+
+/* 选项乱序映射：qid -> [原始下标...]（选择题）或 ['正确','错误']（判断题） */
+function genOptMap(qids) {
+  const m = {};
+  (qids || []).forEach(qid => {
+    const q = questionById(qid);
+    if (!q) return;
+    if (q.type === 'single' || q.type === 'multi') {
+      m[qid] = U.shuffle((q.options || []).map((_, i) => i));
+    } else if (q.type === 'judge') {
+      m[qid] = Math.random() < 0.5 ? ['正确', '错误'] : ['错误', '正确'];
+    }
+  });
+  return m;
+}
+
 /* ---------------- 答题与错题 ---------------- */
 function recordAnswer(q, content, correct, source) {
   const u = getUser();
@@ -284,6 +394,8 @@ function saveProgress(ps) {
     userId: u.id, scope: ps.scope || 'bank', bankId: ps.bankId || null,
     mode: ps.mode === 'recite' ? 'recite' : 'practice',
     qids: ps.qids || [], idx: ps.idx || 0, answers: ps.answers || {},
+    autoNext: !!ps.autoNext, shuffleOpts: !!ps.shuffleOpts,
+    optMap: ps.optMap || null, reciteOnly: !!ps.reciteOnly,
     startTs: ps.startTs || U.nowTs(), savedAt: U.nowTs()
   };
   put('practiceProgress', row);
@@ -299,6 +411,10 @@ module.exports = {
   getDB, settings, threshold,
   flush, save, put, remove, table,
   bankById, questionById, questionsOfBank, chaptersOf, bankNameOf,
+  findUser, userNameOf, isOwner, shareFor, canReadBank,
+  myBanks, sharedBanks, readableBanks, sharesOfBank,
+  isFav, toggleFav, myFavorites, latestAnswer, refreshWrongValidity,
+  matchFilters, genOptMap,
   myPapers, sharedPapers, myRecords, wrongList,
   recordAnswer, wrongOn, wrongCorrect, findWrong,
   findProgress, saveProgress, clearProgress

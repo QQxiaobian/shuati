@@ -20,3 +20,21 @@
   margin-top: 20rpx;
   flex-wrap: wrap;
 }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.toolbar .picker {
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 20rpx;
+  background: #fff;
+  border: 1rpx solid #e3e8f0;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  white-space: nowrap;
+}

@@ -29,9 +29,26 @@
   </view>
 
   <view class="card">
+    <view class="cell" bindtap="goSearch">
+      <view>
+        <view class="cell-title">搜题</view>
+        <view class="muted">在自有与共享题库中搜索题干、选项与解析</view>
+      </view>
+      <text class="link">进入</text>
+    </view>
+    <view class="cell" bindtap="goFavorites">
+      <view>
+        <view class="cell-title">收藏题目</view>
+        <view class="muted">已收藏 {{favCount}} 题，可按题库整组刷题</view>
+      </view>
+      <text class="link">进入</text>
+    </view>
+  </view>
+
+  <view class="card">
     <view class="h2">服务器设置</view>
     <input class="input" value="{{server}}" bindinput="onServer" placeholder="https://huihui.work.gd:8200" />
-    <view class="muted" style="margin-top:10rpx;line-height:1.6">修改后需要重新登录。微信小程序要求服务器使用 HTTPS，并在小程序后台把域名加入 request 合法域名。</view>
+    <view class="muted" style="margin-top:10rpx;line-height:1.6">修改后需要重新登录。开发调试可直接用 http://，需在开发者工具勾选「不校验合法域名」并在手机端开启开发调试；正式版要求 HTTPS 且域名已加入 request 合法域名。</view>
     <view class="btn-row">
       <button class="btn primary sm" bindtap="saveServer">保存服务器地址</button>
       <button class="btn sm ghost" bindtap="resetServer">恢复默认</button>

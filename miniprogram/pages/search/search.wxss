@@ -1,0 +1,31 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-top: 22rpx;
+}
+
+.filter-item {
+  width: calc(50% - 10rpx);
+  box-sizing: border-box;
+}
+
+.filter-item .label {
+  display: block;
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-bottom: 10rpx;
+}
+
+.fb-title {
+  font-weight: 600;
+  color: #374151;
+}
+
+.pager-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+  margin: 10rpx 0 30rpx;
+}
