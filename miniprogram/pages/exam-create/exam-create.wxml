@@ -15,7 +15,7 @@
         </view>
       </label>
     </checkbox-group>
-    <view wx:if="{{!banks.length}}" class="muted">暂无可选题库，请先在网页端导入题库。</view>
+    <view wx:if="{{!banks.length}}" class="muted">暂无可选题库，请先在「题库」页新建或从「内置题库」导入。</view>
   </view>
 
   <view class="card">

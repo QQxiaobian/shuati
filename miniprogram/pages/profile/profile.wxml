@@ -29,6 +29,31 @@
   </view>
 
   <view class="card">
+    <view class="h2">账号设置</view>
+    <view class="cell">
+      <view>
+        <view class="cell-title">用户名</view>
+        <view class="muted">{{user.username}}</view>
+      </view>
+      <text class="tag {{user.role === 'admin' ? 'blue' : 'gray'}}">{{user.role === 'admin' ? '管理员' : '普通用户'}}</text>
+    </view>
+    <view class="cell" bindtap="editNickname">
+      <view>
+        <view class="cell-title">昵称</view>
+        <view class="muted">{{user.nickname || '未设置'}}</view>
+      </view>
+      <text class="link">修改</text>
+    </view>
+    <view class="cell" bindtap="openPwd">
+      <view>
+        <view class="cell-title">修改密码</view>
+        <view class="muted">修改后需要重新登录</view>
+      </view>
+      <text class="link">修改</text>
+    </view>
+  </view>
+
+  <view class="card">
     <view class="cell" bindtap="goSearch">
       <view>
         <view class="cell-title">搜题</view>
@@ -47,7 +72,7 @@
 
   <view class="card">
     <view class="h2">服务器设置</view>
-    <input class="input" value="{{server}}" bindinput="onServer" placeholder="https://huihui.work.gd:8200" />
+    <input class="input" value="{{server}}" bindinput="onServer" placeholder="http://huihui.work.gd:8200" />
     <view class="muted" style="margin-top:10rpx;line-height:1.6">修改后需要重新登录。开发调试可直接用 http://，需在开发者工具勾选「不校验合法域名」并在手机端开启开发调试；正式版要求 HTTPS 且域名已加入 request 合法域名。</view>
     <view class="btn-row">
       <button class="btn primary sm" bindtap="saveServer">保存服务器地址</button>
@@ -78,4 +103,26 @@
   </view>
 
   <button class="btn danger block" bindtap="logout">退出登录</button>
+
+  <view wx:if="{{showPwd}}" class="modal-mask" bindtap="closePwd">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-h">修改密码</view>
+      <view class="field">
+        <text class="label">旧密码</text>
+        <input class="input" password value="{{pwdOld}}" bindinput="onPwdOld" placeholder="请输入旧密码" />
+      </view>
+      <view class="field">
+        <text class="label">新密码</text>
+        <input class="input" password value="{{pwdNew}}" bindinput="onPwdNew" placeholder="8–64 位，含字母和数字" />
+      </view>
+      <view class="field">
+        <text class="label">确认新密码</text>
+        <input class="input" password value="{{pwdNew2}}" bindinput="onPwdNew2" placeholder="再次输入新密码" />
+      </view>
+      <view class="modal-foot">
+        <button class="btn" bindtap="closePwd">取消</button>
+        <button class="btn primary" loading="{{pwdLoading}}" disabled="{{pwdLoading}}" bindtap="submitPwd">确认修改</button>
+      </view>
+    </view>
+  </view>
 </view>

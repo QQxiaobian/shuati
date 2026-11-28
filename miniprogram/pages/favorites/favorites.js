@@ -14,7 +14,31 @@ Page({
       wx.reLaunch({ url: '/pages/login/login' });
       return;
     }
+    if (!store.getDB()) {
+      this.reload();
+      return;
+    }
     this.load();
+  },
+
+  async reload() {
+    try {
+      await store.refresh();
+      this.load();
+    } catch (e) {
+      if (store.isAuthError(e)) {
+        store.clear();
+        wx.reLaunch({ url: '/pages/login/login' });
+        return;
+      }
+      wx.showModal({ title: '同步失败', content: e.message, showCancel: false });
+    } finally {
+      wx.stopPullDownRefresh();
+    }
+  },
+
+  onPullDownRefresh() {
+    this.reload();
   },
 
   load() {

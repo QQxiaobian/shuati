@@ -38,3 +38,40 @@
   font-size: 26rpx;
   white-space: nowrap;
 }
+
+.card-actions {
+  margin-top: 20rpx;
+  flex-wrap: wrap;
+}
+
+.card-actions .btn {
+  flex: 1 1 auto;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.chip {
+  padding: 12rpx 24rpx;
+  background: #fff;
+  border: 1rpx solid #e3e8f0;
+  border-radius: 99rpx;
+  font-size: 24rpx;
+  color: #5b6472;
+}
+
+.chip.on {
+  background: #3b6ef6;
+  border-color: #3b6ef6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.builtin-samples {
+  margin: 16rpx 0 4rpx;
+  line-height: 1.65;
+}

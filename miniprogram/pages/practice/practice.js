@@ -331,12 +331,26 @@ Page({
     }
     this.ps = null;
     app.globalData.ps = null;
-    wx.showModal({
-      title: reciteDone ? '背题完成' : (answered >= total ? '练习完成' : '已到最后一题'),
-      content: reciteDone ? '本次共浏览 ' + total + ' 题' : '本次完成 ' + answered + ' / ' + total + ' 题',
-      showCancel: false,
-      success: () => this.back()
-    });
+    if (reciteDone) {
+      wx.showModal({
+        title: '背题完成',
+        content: '本次共浏览 ' + total + ' 题',
+        showCancel: false,
+        success: () => this.back()
+      });
+      return;
+    }
+    app.globalData.practiceReport = {
+      scope: ps.scope,
+      bankId: ps.bankId || null,
+      mode: ps.mode,
+      qids: ps.qids.slice(),
+      answers: JSON.parse(JSON.stringify(ps.answers || {})),
+      startTs: ps.startTs || U.nowTs(),
+      backUrl: ps.backUrl || '',
+      noProgress: !!ps.noProgress
+    };
+    wx.redirectTo({ url: '/pages/practice-report/practice-report' });
   },
 
   exit() {

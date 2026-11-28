@@ -3,6 +3,8 @@ const store = require('../../utils/store');
 const api = require('../../utils/api');
 const U = require('../../utils/util');
 
+const SOURCE_TAG = { manual: '手动', import: '表格导入', builtin_copy: '内置副本' };
+
 Page({
   data: {
     tab: 'mine',
@@ -11,7 +13,11 @@ Page({
     sortLabels: ['按更新时间', '按题量'],
     sortIdx: 0,
     banks: [],
-    counts: { mine: 0, shared: 0 },
+    builtinBanks: [],
+    builtinCats: ['全部'],
+    builtinCat: '全部',
+    builtinKw: '',
+    counts: { mine: 0, shared: 0, builtin: 0 },
     user: {},
     loading: false,
     showNew: false,
@@ -38,6 +44,8 @@ Page({
     const questions = db.questions || [];
     const mine = store.myBanks();
     const shared = store.sharedBanks();
+    const me = store.getUser() || {};
+
     const base = this.data.tab === 'shared' ? shared : mine;
     const kw = String(this.data.kw || '').trim().toLowerCase();
     let list = base.slice();
@@ -55,15 +63,51 @@ Page({
         intro: b.intro || b.desc || '',
         count: n,
         chapters: store.chaptersOf(b.id).length,
-        shared: (b.ownerId || '') !== ((store.getUser() || {}).id || ''),
+        shared: (b.ownerId || '') !== (me.id || ''),
         ownerName: store.userNameOf(b.ownerId),
-        updated: U.fmtTime(b.updatedAt).slice(0, 10)
+        updated: U.fmtTime(b.updatedAt).slice(0, 10),
+        sourceTag: SOURCE_TAG[b.source] || '',
+        shareCount: (b.ownerId || '') === (me.id || '')
+          ? (db.shares || []).filter(s => s.bankId === b.id && s.status === 'active').length
+          : 0
       };
     });
+
+    const allBuiltin = (db.builtinBanks || []).filter(b => (b.status || 'up') === 'up');
+    const cats = ['全部'].concat(db.builtinCategories || []);
+    const cat = cats.indexOf(this.data.builtinCat) >= 0 ? this.data.builtinCat : '全部';
+    const bkw = String(this.data.builtinKw || '').trim().toLowerCase();
+    let bl = allBuiltin;
+    if (cat !== '全部') bl = bl.filter(b => (b.category || '未分类') === cat);
+    if (bkw) bl = bl.filter(b => String(b.name || '').toLowerCase().includes(bkw));
+    const builtinBanks = bl.map(b => {
+      let qs = b.questions;
+      if (typeof qs === 'string') {
+        try { qs = JSON.parse(qs); } catch (e) { qs = []; }
+      }
+      if (!Array.isArray(qs)) qs = [];
+      return {
+        id: b.id,
+        name: b.name || '未命名内置题库',
+        category: b.category || '未分类',
+        intro: b.intro || '',
+        count: qs.length,
+        updated: U.fmtTime(b.updatedAt).slice(0, 10),
+        imported: mine.some(x => x.builtinFrom === b.id),
+        samples: qs.slice(0, 3).map(q => {
+          const s = String(q.stem || '').replace(/\s+/g, ' ');
+          return s.length > 42 ? s.slice(0, 42) + '…' : s;
+        })
+      };
+    });
+
     this.setData({
       banks,
-      counts: { mine: mine.length, shared: shared.length },
-      user: store.getUser() || {}
+      builtinBanks,
+      builtinCats: cats,
+      builtinCat: cat,
+      counts: { mine: mine.length, shared: shared.length, builtin: allBuiltin.length },
+      user: me
     });
   },
 
@@ -108,8 +152,108 @@ Page({
     this.render();
   },
 
+  onBuiltinCat(e) {
+    this.setData({ builtinCat: e.currentTarget.dataset.cat });
+    this.render();
+  },
+
+  onBuiltinKw(e) {
+    this.setData({ builtinKw: e.detail.value });
+    this.render();
+  },
+
+  openSearch() {
+    wx.navigateTo({ url: '/pages/search/search' });
+  },
+
   openBank(e) {
     wx.navigateTo({ url: '/pages/bank/bank?id=' + e.currentTarget.dataset.id });
+  },
+
+  quickPractice(e) {
+    wx.navigateTo({ url: '/pages/practice-setup/practice-setup?bankId=' + e.currentTarget.dataset.id });
+  },
+
+  quickRemoveShare(e) {
+    const id = e.currentTarget.dataset.id;
+    const b = store.bankById(id);
+    if (!b) return;
+    wx.showModal({
+      title: '移除共享',
+      content: '移除后该题库将从你的列表消失（不影响所有者），相关错题会标记为已失效。',
+      success: async res => {
+        if (!res.confirm) return;
+        const me = store.getUser();
+        const s = store.shareFor(b, me.id || '');
+        if (s) { s.status = 'removed'; store.put('shares', s); }
+        store.table('wrongBook').filter(w => w.bankId === id).forEach(w => {
+          if (w.status !== 'invalid') { w.status = 'invalid'; store.put('wrongBook', w); }
+        });
+        try {
+          await store.flush();
+          await store.refresh();
+          this.render();
+        } catch (err) {
+          wx.showModal({ title: '移除失败', content: err.message, showCancel: false });
+          return;
+        }
+        wx.showToast({ title: '已移除共享', icon: 'none' });
+      }
+    });
+  },
+
+  copyBuiltin(e) {
+    const id = e.currentTarget.dataset.id;
+    const db = store.getDB();
+    const bb = (db.builtinBanks || []).find(x => x.id === id);
+    if (!bb) return wx.showToast({ title: '内置题库不存在', icon: 'none' });
+    const u = store.getUser();
+    if (!u) return;
+
+    let qs = bb.questions;
+    if (typeof qs === 'string') {
+      try { qs = JSON.parse(qs); } catch (err) { qs = []; }
+    }
+    if (!Array.isArray(qs)) qs = [];
+
+    const mine = store.myBanks();
+    const doCopy = () => {
+      const now = U.nowTs();
+      const baseName = bb.name || '内置题库';
+      let name = baseName;
+      let i = 2;
+      while (mine.some(b => b.name === name)) name = baseName + '(' + (i++) + ')';
+      const bank = {
+        id: U.uid(), name, intro: bb.intro || '', ownerId: u.id,
+        source: 'builtin_copy', builtinFrom: bb.id, createdAt: now, updatedAt: now
+      };
+      store.put('banks', bank);
+      qs.forEach((q, idx) => {
+        store.put('questions', {
+          id: U.uid(), bankId: bank.id, type: q.type || 'single', stem: q.stem || '',
+          options: (q.options || []).map(o => ({ k: o.k, t: o.t })),
+          answer: q.answer || '', analysis: q.analysis || '',
+          chapter: q.chapter || '', difficulty: q.difficulty || 'none',
+          score: q.score || 0, order: idx, createdAt: now, updatedAt: now
+        });
+      });
+      store.flush().catch(err => {
+        wx.showModal({ title: '同步失败', content: err.message, showCancel: false });
+      });
+      this.setData({ tab: 'mine' });
+      this.render();
+      wx.showToast({ title: '已导入 ' + qs.length + ' 题', icon: 'success' });
+    };
+
+    if (mine.some(b => b.builtinFrom === id)) {
+      wx.showModal({
+        title: '已导入过该题库',
+        content: '再次导入会创建一份新副本，是否继续？',
+        success: r => { if (r.confirm) doCopy(); }
+      });
+    } else {
+      doCopy();
+    }
   },
 
   openNew() {

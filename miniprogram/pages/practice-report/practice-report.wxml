@@ -1,0 +1,48 @@
+<view class="page" wx:if="{{ready}}">
+  <view class="card report-hero">
+    <view class="h1">{{title}}</view>
+    <view class="muted">用时 {{usedText}}</view>
+    <view class="stat-row">
+      <view class="stat">
+        <text class="stat-n">{{stats.total}}</text>
+        <text class="stat-l">总题量</text>
+      </view>
+      <view class="stat">
+        <text class="stat-n green">{{stats.right}}</text>
+        <text class="stat-l">答对</text>
+      </view>
+      <view class="stat">
+        <text class="stat-n red">{{stats.wrong}}</text>
+        <text class="stat-l">答错</text>
+      </view>
+      <view class="stat">
+        <text class="stat-n">{{stats.undone}}</text>
+        <text class="stat-l">未做</text>
+      </view>
+      <view class="stat">
+        <text class="stat-n blue">{{stats.acc}}%</text>
+        <text class="stat-l">正确率</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="h2">答题明细</view>
+    <view wx:for="{{items}}" wx:key="qid" class="rep-row">
+      <view class="rep-no">{{item.no}}</view>
+      <view class="flex1">
+        <view class="rep-stem">{{item.stem}}</view>
+        <view class="muted">{{item.typeName}}</view>
+      </view>
+      <text class="tag {{item.cls}}">{{item.result}}</text>
+    </view>
+    <view wx:if="{{!items.length}}" class="empty">暂无数据</view>
+  </view>
+
+  <view class="btn-row">
+    <button class="btn primary" bindtap="rePractice" disabled="{{!wrongCount}}">重练错题（{{wrongCount}}）</button>
+    <button class="btn" bindtap="back">返回</button>
+  </view>
+</view>
+
+<view wx:else class="empty">正在生成报告…</view>

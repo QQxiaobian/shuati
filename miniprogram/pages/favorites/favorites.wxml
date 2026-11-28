@@ -1,13 +1,14 @@
 <view class="page">
   <view class="row between head">
-    <view>
+    <view class="head-main">
       <view class="h1">收藏题目</view>
       <view class="muted">共 {{total}} 题 · {{groups.length}} 个题库</view>
     </view>
-    <view wx:if="{{total}}" class="row" style="gap:12rpx">
-      <button class="btn sm primary" data-bank="" data-mode="practice" bindtap="startGroup">全部刷题</button>
-      <button class="btn sm" data-bank="" data-mode="recite" bindtap="startGroup">全部背题</button>
-    </view>
+  </view>
+
+  <view wx:if="{{total}}" class="head-actions">
+    <button class="btn primary" data-bank="" data-mode="practice" bindtap="startGroup">全部刷题</button>
+    <button class="btn" data-bank="" data-mode="recite" bindtap="startGroup">全部背题</button>
   </view>
 
   <view wx:if="{{!groups.length}}" class="empty">
@@ -21,10 +22,10 @@
         <view class="cell-title">{{item.bankName}}</view>
         <view class="muted">收藏 {{item.count}} 题</view>
       </view>
-      <view class="row" style="gap:10rpx">
-        <button class="btn sm primary" data-bank="{{item.bankId}}" data-mode="practice" bindtap="startGroup">{{item.pText}}</button>
-        <button class="btn sm" data-bank="{{item.bankId}}" data-mode="recite" bindtap="startGroup">{{item.rText}}</button>
-      </view>
+    </view>
+    <view class="btn-row group-actions">
+      <button class="btn sm primary" data-bank="{{item.bankId}}" data-mode="practice" bindtap="startGroup">{{item.pText}}</button>
+      <button class="btn sm" data-bank="{{item.bankId}}" data-mode="recite" bindtap="startGroup">{{item.rText}}</button>
     </view>
     <view class="divider"></view>
     <view wx:for="{{item.items}}" wx:for-item="q" wx:key="id" class="q-row">
@@ -36,9 +37,9 @@
         </view>
         <view class="q-stem">{{q.stem}}</view>
       </view>
-      <view class="row" style="gap:8rpx">
-        <button class="btn sm" data-qid="{{q.qid}}" bindtap="practiceOne">练这题</button>
-        <button class="btn sm ghost" data-qid="{{q.qid}}" bindtap="removeFav">★</button>
+      <view class="row" style="gap:8rpx;flex:none">
+        <button class="btn sm" style="flex:none" data-qid="{{q.qid}}" bindtap="practiceOne">练这题</button>
+        <button class="btn sm ghost" style="flex:none" data-qid="{{q.qid}}" bindtap="removeFav">★</button>
       </view>
     </view>
     <view class="btn-row">

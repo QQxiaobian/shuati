@@ -1,6 +1,6 @@
 <view class="page">
   <view class="row between head">
-    <view>
+    <view class="head-main">
       <view class="h1">错题本</view>
       <view class="muted">未掌握 {{counts.unmastered}} · 已掌握 {{counts.mastered}} · 已失效 {{counts.invalid}}</view>
     </view>

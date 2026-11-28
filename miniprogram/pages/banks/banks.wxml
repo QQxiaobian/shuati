@@ -1,50 +1,100 @@
 <view class="page">
   <view class="row between head">
-    <view>
+    <view class="head-main">
       <view class="h1">题库</view>
-      <view class="muted">共 {{counts.mine}} 个我的题库 · {{counts.shared}} 个共享题库</view>
+      <view class="muted">我的 {{counts.mine}} · 共享 {{counts.shared}} · 内置 {{counts.builtin}}</view>
     </view>
-    <view class="row" style="gap:12rpx">
-      <button class="btn sm" bindtap="openAccept">接受分享</button>
-      <button class="btn sm primary" bindtap="openNew">＋ 新建</button>
-    </view>
+    <button class="btn sm ghost" bindtap="openSearch">搜题</button>
+  </view>
+
+  <view class="head-actions">
+    <button class="btn" bindtap="openAccept">接受分享</button>
+    <button class="btn primary" bindtap="openNew">＋ 新建题库</button>
   </view>
 
   <view class="tabs">
     <view class="tab {{tab === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="onTab">我的题库</view>
     <view class="tab {{tab === 'shared' ? 'active' : ''}}" data-tab="shared" bindtap="onTab">共享给我</view>
+    <view class="tab {{tab === 'builtin' ? 'active' : ''}}" data-tab="builtin" bindtap="onTab">内置题库</view>
   </view>
 
-  <view class="toolbar">
-    <input class="input flex1" value="{{kw}}" bindinput="onKw" placeholder="搜索题库名称" />
-    <picker mode="selector" range="{{sortLabels}}" value="{{sortIdx}}" bindchange="onSort">
-      <view class="picker">{{sortLabels[sortIdx]}}</view>
-    </picker>
-  </view>
+  <block wx:if="{{tab !== 'builtin'}}">
+    <view class="toolbar">
+      <input class="input flex1" value="{{kw}}" bindinput="onKw" placeholder="搜索题库名称" />
+      <picker mode="selector" range="{{sortLabels}}" value="{{sortIdx}}" bindchange="onSort">
+        <view class="picker">{{sortLabels[sortIdx]}}</view>
+      </picker>
+    </view>
 
-  <view wx:if="{{loading && !banks.length}}" class="empty">正在从服务器加载…</view>
+    <view wx:if="{{loading && !banks.length}}" class="empty">正在从服务器加载…</view>
 
-  <block wx:elif="{{banks.length}}">
-    <view wx:for="{{banks}}" wx:key="id" class="card bank-card" data-id="{{item.id}}" bindtap="openBank">
-      <view class="row between">
-        <view class="flex1">
-          <view class="cell-title">{{item.name}}</view>
-          <view class="muted">{{item.intro || '暂无简介'}}</view>
+    <block wx:elif="{{banks.length}}">
+      <view wx:for="{{banks}}" wx:key="id" class="card bank-card">
+        <view class="row between" data-id="{{item.id}}" bindtap="openBank">
+          <view class="flex1">
+            <view class="row" style="gap:8rpx;flex-wrap:wrap">
+              <view class="cell-title">{{item.name}}</view>
+              <text wx:if="{{item.sourceTag}}" class="tag gray">{{item.sourceTag}}</text>
+              <text wx:if="{{item.shareCount}}" class="tag green">已分享 {{item.shareCount}}</text>
+            </view>
+            <view class="muted">{{item.intro || '暂无简介'}}</view>
+          </view>
+          <view class="count">{{item.count}}<text class="count-unit">题</text></view>
         </view>
-        <view class="count">{{item.count}}<text class="count-unit">题</text></view>
+        <view class="row tags">
+          <text wx:if="{{item.shared}}" class="tag green">来自 {{item.ownerName}}</text>
+          <text class="tag gray">章节 {{item.chapters}} 个</text>
+          <text class="tag gray">更新 {{item.updated}}</text>
+        </view>
+        <view class="btn-row card-actions">
+          <button class="btn sm primary" data-id="{{item.id}}" bindtap="quickPractice" disabled="{{!item.count}}">开始练习</button>
+          <button class="btn sm" data-id="{{item.id}}" bindtap="openBank">详情</button>
+          <button wx:if="{{item.shared}}" class="btn sm ghost" data-id="{{item.id}}" bindtap="quickRemoveShare">移除共享</button>
+        </view>
       </view>
-      <view class="row tags">
-        <text wx:if="{{item.shared}}" class="tag green">来自 {{item.ownerName}}</text>
-        <text class="tag gray">章节 {{item.chapters}} 个</text>
-        <text class="tag gray">更新 {{item.updated}}</text>
-      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <view>{{tab === 'mine' ? '还没有题库' : '暂无共享题库'}}</view>
+      <view class="muted" style="margin-top:12rpx">{{tab === 'mine' ? '点击「＋ 新建题库」创建，或从「内置题库」导入' : '别人分享给你的题库会出现在这里'}}</view>
     </view>
   </block>
 
-  <view wx:else class="empty">
-    <view>{{tab === 'mine' ? '还没有题库' : '暂无共享题库'}}</view>
-    <view class="muted" style="margin-top:12rpx">{{tab === 'mine' ? '点击「＋ 新建」创建题库，或从网页端导入' : '别人分享给你的题库会出现在这里'}}</view>
-  </view>
+  <block wx:else>
+    <view class="chips">
+      <view wx:for="{{builtinCats}}" wx:key="*this" class="chip {{builtinCat === item ? 'on' : ''}}" data-cat="{{item}}" bindtap="onBuiltinCat">{{item}}</view>
+    </view>
+    <view class="toolbar">
+      <input class="input flex1" value="{{builtinKw}}" bindinput="onBuiltinKw" placeholder="搜索内置题库" />
+    </view>
+
+    <block wx:if="{{builtinBanks.length}}">
+      <view wx:for="{{builtinBanks}}" wx:key="id" class="card">
+        <view class="row between">
+          <view class="flex1">
+            <view class="cell-title">{{item.name}}</view>
+            <view class="muted">{{item.intro || '暂无简介'}}</view>
+          </view>
+          <text class="tag blue">{{item.category}}</text>
+        </view>
+        <view class="row tags">
+          <text class="tag gray">{{item.count}} 题</text>
+          <text class="tag gray">更新 {{item.updated}}</text>
+          <text wx:if="{{item.imported}}" class="tag green">已导入</text>
+        </view>
+        <view wx:if="{{item.samples.length}}" class="builtin-samples">
+          <view wx:for="{{item.samples}}" wx:for-item="s" wx:key="*this" class="muted">· {{s}}</view>
+        </view>
+        <view class="btn-row card-actions">
+          <button class="btn sm primary" data-id="{{item.id}}" bindtap="copyBuiltin" disabled="{{!item.count}}">{{item.imported ? '再次导入' : '导入到我的题库'}}</button>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty">
+      <view>没有符合条件的内置题库</view>
+      <view class="muted" style="margin-top:12rpx">管理员可在网页端「管理后台 → 内置题库」上传</view>
+    </view>
+  </block>
 
   <view wx:if="{{showNew}}" class="modal-mask" bindtap="closeNew">
     <view class="modal-box" catchtap="noop">

@@ -2,6 +2,14 @@
   margin: 8rpx 0 28rpx;
 }
 
+.group-actions {
+  margin-top: 16rpx;
+}
+
+.group-actions .btn {
+  flex: 1;
+}
+
 .q-row {
   display: flex;
   align-items: flex-start;

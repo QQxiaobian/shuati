@@ -5,6 +5,7 @@
     "pages/bank/bank",
     "pages/practice-setup/practice-setup",
     "pages/practice/practice",
+    "pages/practice-report/practice-report",
     "pages/question-edit/question-edit",
     "pages/share/share",
     "pages/search/search",
@@ -30,6 +31,7 @@
     "borderStyle": "black",
     "list": [
       { "pagePath": "pages/banks/banks", "text": "题库" },
+      { "pagePath": "pages/favorites/favorites", "text": "收藏" },
       { "pagePath": "pages/wrong/wrong", "text": "错题" },
       { "pagePath": "pages/exams/exams", "text": "考试" },
       { "pagePath": "pages/profile/profile", "text": "我的" }
